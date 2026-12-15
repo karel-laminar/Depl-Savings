@@ -14,10 +14,9 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const file = process.argv[2];
 if (!file) { console.error("usage: node tools/review-mapping.mjs tasks.json [--pins]"); process.exit(2); }
 const tasks = JSON.parse(fs.readFileSync(file, "utf8"));
-const mapping = JSON.parse(fs.readFileSync(path.join(ROOT, "mapping", "lines.json"), "utf8"));
 const { DATA } = await import(path.join(ROOT, "app", "js", "data.js"));
 
-const sites = DATA.sites.map((s) => ({ id: s.id, name: s.name, lines: mapping.sites[s.id]?.lines ?? [] }));
+const sites = DATA.sites; // lines from config/sites.json via the calculated weeks (app/js/data.js), pins from mapping/jira.json
 const label = { id: "pinned id", name: "same name", loose: "loose", partial: "partial: check" };
 const t = (x) => `${x.key} ${splitSummary(x.summary)?.line ?? x.summary} (${x.id}, ${x.status})`;
 

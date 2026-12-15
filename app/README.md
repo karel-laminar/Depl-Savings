@@ -1,6 +1,6 @@
 # ABI Savings Audit
 
-A page over the weekly Insights Summary exports in this repository: every AB InBev site and line, with actualized and
+A page over the calculated weekly savings in this repository: every AB InBev site and line, with actualized and
 projected time and caustic savings, week over week. Click a line to fold open its weeks and its Jira Line Task. A
 line's savings only count in the totals when its Line Task has **Include savings** ticked.
 
@@ -10,51 +10,41 @@ with the connector layer of the shared core in [Depl-Apps](https://github.com/ka
 
 ## Where the figures come from
 
-`node tools/build.mjs` reads `manifests/*.json`, the raw exports in `data/raw` (never changed) and
-`mapping/lines.json`, and writes:
+The page calculates nothing. `node tools/build.mjs` reads the calculated weeks,
+`data/processed/_weekly/*/abi__*__savings.json` (written by `scripts/savings.py`, the one calculation in this
+repository: see `docs/CALCULATIONS.md`), and `mapping/jira.json`, and writes `app/js/data.js`. Don't edit it: rebuild.
+Unknown amounts stay null and show "—"; they are never zero.
 
-- `data/processed/{site}/{year}/{site}__{start}__{end}__line-savings.csv`: one row per line, then the site total.
-- `app/js/data.js`: every week and site for the page. Don't edit it: rebuild.
-
-The calculation (`js/calc.js`), the same as the Insights HTML export (checked on 7–13 Dec 2026, see `tests/calc.test.mjs`):
-
-| | |
+| In a line box | From the calculation |
 | --- | --- |
-| Recorded | `time_second` of every wash of the line's devices, its dose devices included |
-| Time actualized / projected | `time_savings_second` / `time_predicted_savings_second` |
-| Time % | savings ÷ (recorded + actualized) |
-| Caustic | the first column pair the site's export has: `caustic_saved_percentage_*`, else `caustic_volume_usage_*`; % = savings ÷ (used + actualized). Sites with neither show "—". |
+| T / C, green | the actualized reference % (savings ÷ (usage + actualized)) |
+| T / C, purple | the projected reference %; with no actualized figure (model not deployed) and projected savings above zero, projected ÷ recorded usage, marked `*` |
+| `T — —` | data, but no actualized and no projected savings |
+| **no data** | no source records this week (`no_records`), or the site wasn't exported (`not_exported`) |
 
-## Lines: mapping/lines.json
+Lines are the calculation's catalogue (`config/sites.json`), so a site that wasn't exported still shows its lines,
+as "no data". Totals sum the known amounts of counted lines; the base is recorded usage + actualized of the sites
+where both are known.
 
-Insights reports devices, not lines. The mapping says which devices make up each line:
+## Lines and their Jira Line Tasks: mapping/jira.json
 
-```json
-{ "name": "GPA-Hot-CIP-Line-3", "devices": ["GPA-Hot-CIP-Line-3"], "dose": ["GPA-Hot-CIP-Line-3-Caustic-Dose"], "jira": null, "review": true }
-```
+The page finds each line's Line Task itself (`js/match.js`) and says how, in the panel:
 
-- `devices`: the line's own devices; `dose`: its chemical-dose devices (their washes count in the line's recorded time).
-  A dose device serving the whole site goes in the site's `site_dose` (site total only).
-- `jira`: the Line Task's numeric issue id. Without it, the page finds the Line Task itself (`js/match.js`) and
-  says how, in the panel:
-  - **matched by name**: the same name, ignoring case and punctuation ("CIP 25N - AB Inbev Rosslyn" = `CIP-25N`);
-  - **matched loosely**: the same words in any order, leaving out CIP, Station, Line, Circuit, Switchboards and
-    System, and reading SV as "small vessel" (`BBT-Vessel-CIP-1` = "BBT Vessel 1"); a summary's parenthesis also
-    counts as a name ("Fermentation Cold (Cold CIP)" = `Cold CIP Line`);
-  - **partial match: check**: one name's words all appear in the other's and the numbers agree (`Filtration` ~
-    "Filtration 1").
-  Only a single candidate is taken; with none or several, the panel says so and lists the site's free Line Tasks.
-- Reviewing it: `node tools/review-mapping.mjs tasks.json` prints every site's lines with the Line Task each found
-  and how, and the leftovers on both sides; `--pins` prints the ids to pin. `tasks.json` is the page's Jira search
-  (`[{id, key, summary, status}]`), read-only and not committed.
-- `review: true`: added by `tools/seed-mapping.mjs` by a naming rule; remove it once checked. (All lines were
-  checked on 15 Dec 2026.)
+- **matched by name**: the same name, ignoring case and punctuation ("CIP 25N - AB Inbev Rosslyn" = `cip-25N`);
+- **matched loosely**: the same words in any order, leaving out CIP, Station, Line, Circuit, Switchboards and System,
+  and reading SV as "small vessel" (`BBT-Vessel-CIP-1` = "BBT Vessel 1"); a summary's parenthesis also counts as a
+  name ("Fermentation Cold (Cold CIP)" = `Cold CIP Line`);
+- **partial match: check**: one name's words all appear in the other's and the numbers agree (`Filtration` ~
+  "Filtration 1").
 
-A site's Line Tasks that no Insights line matched show after its lines as dashed "Not in Insights" boxes linking to
-Jira; a site with Line Tasks but no export says "In Jira with n Line Tasks, no Insights data yet".
+Only a single candidate is taken; with none or several, the panel says so and lists the site's free Line Tasks.
+A match confirmed by hand is pinned in `mapping/jira.json` (site id → line name → the Line Task's numeric issue id)
+and needs no matching. `node tools/review-mapping.mjs tasks.json` prints every site's lines with the Line Task each
+found and how, and the leftovers on both sides; `--pins` prints the ids to pin. `tasks.json` is the page's Jira search
+(`[{id, key, summary, status}]`), read-only and not committed.
 
-A new device in an export: `node tools/seed-mapping.mjs` adds it (marked `review`), then check it by hand. The build
-warns about devices that aren't mapped; they count in the site total only.
+A site's Line Tasks that no line matched show after its lines as dashed "Not in Insights" boxes linking to Jira; a
+site with Line Tasks but no lines says "In Jira with n Line Tasks, no Insights data yet".
 
 ## Does a line's saving count? The "Include savings" item
 
@@ -81,14 +71,13 @@ on the Line Task (status, steps) is looked at.
 
 ## Adding a week
 
-1. Add the raw exports and the week's manifest (see the repository README).
-2. `node tools/seed-mapping.mjs` if there are new devices; review them in `mapping/lines.json`.
-3. `node tools/build.mjs`, then `npm test`.
-4. Commit raw files, manifest, mapping, `data/processed` and `app/js/data.js` together, and republish.
+1. Collect and calculate the week with `scripts/savings.py` (see the repository README).
+2. `node tools/build.mjs`, then `npm test`.
+3. Commit `app/js/data.js` with the week, and republish.
 
 ## Tests
 
-- `npm test`: the calculation against the real exports, the item and week rule, matching, the totals.
+- `npm test`: the "Include savings" item and week rule, matching, the totals.
 - `node tests/browser.cjs [folder]`: the page in Chromium against a fake connector (needs Playwright); screenshots
   into the folder when given.
 

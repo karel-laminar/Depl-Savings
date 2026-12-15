@@ -1,7 +1,7 @@
 // Which Jira Line Task belongs to a mapped line (pure). The site's Line Tasks are those whose summary reads
 // "<line> - AB Inbev <Site>". Rules, strongest first; each later rule only looks at the Line Tasks still free, and a
 // name rule only takes a single candidate (two equally good ones: no match, the panel says so):
-//   id       mapping/lines.json → "jira" (the issue's numeric id). The rule; it never guesses.
+//   id       mapping/jira.json (the line's "jira": the issue's numeric id). The rule; it never guesses.
 //   name     the line's name or a device, reduced to letters and digits, equals the summary's line part
 //            ("CIP 25N" = "CIP-25N"; a parenthesis in the summary dropped: "Fermentation 1 (CIP 2.5)").
 //   loose    the same words, in any order, leaving out filler words (FILLER) and reading SV as "small vessel";

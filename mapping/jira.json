@@ -1,0 +1,14 @@
+{
+  "_about": "Pinned Jira Line Tasks: site id \u2192 line name (as in config/sites.json) \u2192 the Line Task's numeric issue id. A pinned line skips the page's name matching (app/js/match.js). Confirmed by hand.",
+  "sites": {
+    "apan": {
+      "Filtration": "46087"
+    },
+    "munich": {
+      "filtration-production": "46338"
+    },
+    "rio": {
+      "CIP Soda Quente": "46308"
+    }
+  }
+}

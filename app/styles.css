@@ -83,6 +83,9 @@ code { font-family: var(--font-mono); font-size: 12px; }
 .box.st-counts { border-top-color: var(--accent); } .box.st-later, .box.st-planned { border-top-color: var(--warn); }
 .box.st-notset, .box.st-nojira { background: var(--panel); }
 .box.open { border: 2px solid var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.box.nodata { background: var(--panel); border-top-color: var(--line); justify-content: space-between; }
+.box.nodata .bname { color: var(--muted); }
+.badge.nodata { color: var(--fg); border: 1.5px solid var(--fg); font-weight: 700; background: transparent; }
 .box.ghost { background: transparent; border-style: dashed; border-top-style: dashed; color: var(--muted); text-decoration: none; justify-content: space-between; }
 .box.ghost .bname { color: var(--muted); }
 .box.ghost .gkey, .box.ghost .gstatus { font-size: 10px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -6,7 +6,6 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "check": "node tools/build.mjs --check",
-    "seed": "node tools/seed-mapping.mjs",
     "review-mapping": "node tools/review-mapping.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tests/browser.cjs",

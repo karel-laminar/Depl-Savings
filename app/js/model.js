@@ -30,6 +30,10 @@ export function lineState(line, week, jira, match, field = SAVINGS_FIELD) {
   return { state: countsInWeek(info, week) ? "counts" : "later", info, first: firstCountingWeek(info) };
 }
 
+// A week's line row holds no data: no source records, the site wasn't exported, or no row at all.
+export const NO_DATA = new Set(["no_records", "not_exported"]);
+export const hasData = (row) => !!row && !NO_DATA.has(row.state);
+
 const recent = (weeks, week, n) => { const i = weeks.findIndex((w) => w.start === week); return weeks.slice(Math.max(0, i - n + 1), i + 1); };
 
 // The whole page for one week.
@@ -47,15 +51,19 @@ export function viewModel(DATA, week, jira, { field = SAVINGS_FIELD } = {}) {
       const st = lineState(l, week, jira, match, field);
       const row = l.weeks[week] ?? null;
       const counted = STATES[st.state].counted;
-      if (row?.time) { if (counted) { tot.tA += row.time.actualS; tot.tP += row.time.projectedS; } else { tot.tNot += row.time.actualS; if (row.time.actualS > 0) tot.notLines++; } }
-      if (row?.caustic) { if (counted) { tot.cA += row.caustic.actualL; tot.cP += row.caustic.projectedL; } else tot.cNot += row.caustic.actualL; }
+      // Unknown amounts (null) add nothing: they are not zero, and the totals only sum what is known.
+      const t = row?.time, c = row?.caustic, n = (v) => v ?? 0;
+      if (t) { if (counted) { tot.tA += n(t.actualS); tot.tP += n(t.projectedS); } else { tot.tNot += n(t.actualS); if (n(t.actualS) > 0) tot.notLines++; } }
+      if (c) { if (counted) { tot.cA += n(c.actualL); tot.cP += n(c.projectedL); } else tot.cNot += n(c.actualL); }
       return {
-        site: site.id, name: l.name, devices: l.devices, dose: l.dose, review: l.review, row, match, ties: ties.get(l.name) ?? [], ...st,
+        site: site.id, name: l.name, deviceId: l.deviceId, devices: l.devices, row, data: hasData(row), match, ties: ties.get(l.name) ?? [], ...st,
         trend: trendWeeks.map((w) => ({ week: w, row: l.weeks[w.start] ?? null, state: lineState(l, w.start, jira, match, field).state })),
       };
     });
-    if (wk.total?.time) tot.tRec += wk.total.time.recordedS + wk.total.time.actualS;
-    if (wk.total?.caustic) tot.cUsed += wk.total.caustic.usedL + wk.total.caustic.actualL;
+    // The percentages' base, as in the calculation: recorded usage + actualized savings, where both are known.
+    const T = wk.total?.time, C = wk.total?.caustic;
+    if (T?.recordedS != null && T.actualS != null) tot.tRec += T.recordedS + T.actualS;
+    if (C?.usedL != null && C.actualL != null) tot.cUsed += C.usedL + C.actualL;
     const withSavings = lines.filter((l) => (l.row?.time?.actualS ?? 0) > 0 || (l.row?.caustic?.actualL ?? 0) > 0).length;
     const v = { ...site, wk, lines, withSavings, unmatched: jira?.phase === "ready" ? unmatchedTasks(site, tasks, matched) : [] };
     let z = zones.find((x) => x.zone === site.zone);

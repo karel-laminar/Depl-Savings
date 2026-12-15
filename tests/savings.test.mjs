@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { includeSavings, countsInWeek, firstCountingWeek } from "../app/js/savings.js";
+import { mondayOf, isoWeek } from "../app/js/weeks.js";
 import { matchSite, ambiguous, splitSummary, squash, words } from "../app/js/match.js";
 import { viewModel } from "../app/js/model.js";
 
@@ -105,4 +106,11 @@ test("totals count only the lines whose savings count", () => {
   assert.equal(viewModel(DATA, "2026-12-07", { phase: "off" }, { field: "customfield_1" }).totals.time.actualS, 30);
   // The trend lists the weeks up to the chosen one, with each week's state.
   assert.deepEqual(w50.zones[0].sites[0].lines[0].trend.map((t) => t.state), ["later", "counts"]);
+});
+
+test("weeks", () => {
+  assert.equal(mondayOf("2026-12-13"), "2026-12-07");
+  assert.equal(mondayOf("2026-12-07"), "2026-12-07");
+  assert.equal(isoWeek("2026-12-07"), 50);
+  assert.equal(isoWeek("2027-01-04"), 1);
 });

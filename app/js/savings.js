@@ -5,7 +5,7 @@
 //   - [x] Include savings                     counted in every week
 // Pure. Nothing else on the Line Task (its status, steps or subtasks) is looked at.
 import { checklistText, parseChecklist } from "../shared/lists/checklist.js";
-import { mondayOf } from "./calc.js";
+import { mondayOf } from "./weeks.js";
 
 export const ITEM_TEXT = "Include savings";
 const norm = (s) => String(s ?? "").trim().toLowerCase();

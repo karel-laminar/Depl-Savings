@@ -105,31 +105,46 @@ function ghostHtml(t) {
 function siteHtml(s, vm, ui) {
   const st = s.wk.status, tot = s.wk.total;
   const link = s.wk.url ? `<a href="${esc(s.wk.url)}" target="_blank" rel="noopener" class="ext" title="Open in Insights">${esc(s.name)} ↗</a>` : esc(s.name);
-  const sub = st === "downloaded" ? `${s.withSavings}/${s.lines.length} lines with savings` : st === "empty_export" ? "Empty export: no washes" : st === "not_exported" ? "Not exported" : "No export this week";
-  const head = `<div class="site-name">${link}<span class="muted small">${esc(sub)}</span></div>
+  const why = st === "downloaded" ? null : st === "empty_export" ? "Empty export: no washes" : reasonText(s.wk.reason) ?? (st === "not_exported" ? "Not exported" : "No export this week");
+  const sub = st === "downloaded" ? `${s.withSavings}/${s.lines.length} lines with savings` : st === "empty_export" ? "Empty export" : st === "not_exported" ? "Not exported" : "No export this week";
+  const head = `<div class="site-name">${link}<span class="muted small" title="${esc(why ?? "")}">${esc(sub)}</span></div>
 <div class="tbox">${pair("T", tot?.time)}${pair("C", tot?.caustic)}</div>`;
   // The site's Line Tasks that no Insights line matched (Jira read only): shown after the lines, as "not in Insights".
   const ghosts = ui.filter === "all" || ui.filter === "not" ? s.unmatched.map(ghostHtml).join("") : "";
-  if (st !== "downloaded") {
-    const inJira = s.unmatched.length ? `In Jira with ${s.unmatched.length} Line Task${s.unmatched.length > 1 ? "s" : ""}, no Insights data yet. ` : "";
-    const why = reasonText(s.wk.reason) ?? (st === "empty_export" ? "The export has headers and no washes." : "No export for this week.");
-    return `<div class="site">${head}<div class="site-note">${esc(inJira + why)}</div>${ghosts ? `<div class="lines ghosts">${ghosts}</div>` : ""}</div>`;
-  }
   const lines = s.lines.filter((l) => show(l, ui.filter));
-  const boxes = lines.map((l) => boxHtml(l, ui)).join("") + ghosts || `<div class="site-note">No line matches the filter.</div>`;
   const open = s.lines.find((l) => key(l) === ui.open);
+  // No line in the catalogue: a note (and the Line Tasks Jira has for the site).
+  if (!s.lines.length) {
+    const inJira = s.unmatched.length ? `In Jira with ${s.unmatched.length} Line Task${s.unmatched.length > 1 ? "s" : ""}, no Insights data yet. ` : "";
+    return `<div class="site">${head}<div class="site-note">${esc(inJira + (why ?? "No lines configured."))}</div>${ghosts ? `<div class="lines ghosts">${ghosts}</div>` : ""}</div>`;
+  }
+  const boxes = lines.map((l) => boxHtml(l, ui)).join("") + ghosts || `<div class="site-note">No line matches the filter.</div>`;
   return `<div class="site">${head}<div class="lines">${boxes}</div>${open ? panelHtml(open, s, vm) : ""}</div>`;
 }
 
 const REASONS = { not_listed_in_insights_account: "Not listed in the current Insights account", no_configured_lines: "No lines configured in Insights", configuration_error: "Insights configuration error" };
 const reasonText = (r) => (r == null ? null : REASONS[r] ?? (/^[a-z_]+$/.test(r) ? r[0].toUpperCase() + r.slice(1).replace(/_/g, " ") : r));
-const pair = (label, v) => `<div class="pair"><span class="k">${label}</span><b class="act">${fmtPct(v?.actualPct)}</b><b class="prj">${fmtPct(v?.projectedPct)}</b></div>`;
+// A projected % on recorded usage (no actualized figure, so no reference base) is marked with "*".
+const prj = (v) => `${fmtPct(v?.projectedPct)}${v?.projectedBase === "usage" ? "*" : ""}`;
+const PRJ_USAGE = "* Projected ÷ recorded usage: there is no actualized figure yet (the model isn't deployed), so no reference base.";
+const pair = (label, v) => `<div class="pair"><span class="k">${label}</span><b class="act">${fmtPct(v?.actualPct)}</b><b class="prj"${v?.projectedBase === "usage" ? ` title="${esc(PRJ_USAGE)}"` : ""}>${prj(v)}</b></div>`;
 
 function boxHtml(l, ui) {
-  const max = Math.max(1, ...l.trend.map((t) => t.row?.time?.actualPct ?? 0));
-  const pad = Array.from({ length: Math.max(0, TREND_WEEKS - l.trend.length) }, () => '<i class="none"></i>').join("");
-  const spark = pad + l.trend.map((t) => `<i class="${STATES[t.state].counted ? "on" : "off"}" style="height:${2 + Math.round(10 * (t.row?.time?.actualPct ?? 0) / max)}px" title="W${t.week.week}: ${fmtPct(t.row?.time?.actualPct)}"></i>`).join("");
   const open = ui.open === key(l);
+  const none = '<i class="none"></i>'.repeat(TREND_WEEKS);
+  // No data this week (no source records, or the site wasn't exported): the name and "no data", nothing else.
+  if (!l.data) {
+    const why = l.row?.state === "not_exported" ? "The site wasn't exported this week" : "No source records this week";
+    return `<button type="button" class="box nodata${open ? " open" : ""}" data-open="${esc(key(l))}" aria-expanded="${open}" title="${esc(why)}">
+  <span class="bname" title="${esc(l.name)}">${esc(l.name)}</span>
+  <span class="spark" aria-hidden="true">${none}</span>
+  <span class="badge nodata">no data</span>
+</button>`;
+  }
+  const max = Math.max(1, ...l.trend.map((t) => t.row?.time?.actualPct ?? 0));
+  const pad = '<i class="none"></i>'.repeat(Math.max(0, TREND_WEEKS - l.trend.length));
+  const spark = pad + l.trend.map((t) => (t.row?.time?.actualPct == null ? '<i class="none"></i>'
+    : `<i class="${STATES[t.state].counted ? "on" : "off"}" style="height:${2 + Math.round(10 * t.row.time.actualPct / max)}px" title="W${t.week.week}: ${fmtPct(t.row.time.actualPct)}"></i>`)).join("");
   return `<button type="button" class="box st-${l.state}${open ? " open" : ""}" data-open="${esc(key(l))}" aria-expanded="${open}">
   <span class="bname" title="${esc(l.name)}">${esc(l.name)}</span>
   ${pair("T", l.row?.time)}${pair("C", l.row?.caustic)}
@@ -155,23 +170,23 @@ function badgeText(l) {
 function panelHtml(l, s, vm) {
   const rows = [...l.trend].reverse().map((t) => {
     const r = t.row;
-    return `<tr${STATES[t.state].counted ? "" : ' class="off"'}><td>W${t.week.week} · ${esc(fmtRange(t.week))}</td><td>${r ? r.washes : "—"}</td><td>${r?.time ? fmtHours(r.time.recordedS) : "—"}</td>
-<td class="act">${fmtPct(r?.time?.actualPct)}</td><td class="prj">${fmtPct(r?.time?.projectedPct)}</td><td class="act">${fmtPct(r?.caustic?.actualPct)}</td><td class="prj">${fmtPct(r?.caustic?.projectedPct)}</td>
+    return `<tr${STATES[t.state].counted ? "" : ' class="off"'}><td>W${t.week.week} · ${esc(fmtRange(t.week))}</td><td>${r ? r.washes : "—"}</td><td>${r?.time?.recordedS != null ? fmtHours(r.time.recordedS) : "—"}</td>
+<td class="act">${fmtPct(r?.time?.actualPct)}</td><td class="prj">${prj(r?.time)}</td><td class="act">${fmtPct(r?.caustic?.actualPct)}</td><td class="prj">${prj(r?.caustic)}</td>
 <td><span class="badge st-${t.state}">${esc(STATES[t.state].label)}</span></td></tr>`;
   }).join("");
   const m = l.match;
   const jira = !vm.jiraRead ? `<p class="muted">Jira hasn't been read (see the note at the top).</p>` : m
     ? `<p><a href="${JIRA_BROWSE}${esc(m.task.key)}" target="_blank" rel="noopener">${esc(m.task.key)}</a> · ${esc(m.task.summary)}</p>
-<p><span class="pill">${esc(m.task.status)}</span>${m.by === "id" ? "" : ` <span class="pill${m.by === "partial" ? " warn" : ""}" title="${esc(MATCH_HELP[m.by])} Pin it: &quot;jira&quot;: &quot;${esc(m.task.id)}&quot; on this line in mapping/lines.json.">${MATCH_LABEL[m.by]}</span>`}</p>
+<p><span class="pill">${esc(m.task.status)}</span>${m.by === "id" ? "" : ` <span class="pill${m.by === "partial" ? " warn" : ""}" title="${esc(MATCH_HELP[m.by])} Pin it in mapping/jira.json: &quot;${esc(l.name)}&quot;: &quot;${esc(m.task.id)}&quot;.">${MATCH_LABEL[m.by]}</span>`}</p>
 <div class="verdict st-${l.state}"><div class="eyebrow">Savings count?</div><div class="v">${esc(verdict(l))}</div><div class="small">${esc(reason(l))}</div></div>`
-    : `<div class="verdict st-nojira"><div class="eyebrow">Savings count?</div><div class="v">${vm.checked ? "No: no Line Task" : "No Line Task found"}</div><div class="small">${l.ties.length ? `More than one Line Task fits: ${esc(l.ties.map((t) => t.key).join(", "))}.` : `No Line Task at ${esc(s.name)} has a name close to "${esc(l.name)}".`} Set "jira" (the Line Task's issue id) on this line in mapping/lines.json.</div></div>
+    : `<div class="verdict st-nojira"><div class="eyebrow">Savings count?</div><div class="v">${vm.checked ? "No: no Line Task" : "No Line Task found"}</div><div class="small">${l.ties.length ? `More than one Line Task fits: ${esc(l.ties.map((t) => t.key).join(", "))}.` : `No Line Task at ${esc(s.name)} has a name close to "${esc(l.name)}".`} Pin the Line Task's issue id to this line in mapping/jira.json.</div></div>
 ${s.unmatched.length ? `<p class="small muted">${s.name}'s Line Tasks not matched to a line: ${s.unmatched.map((t) => `<a href="${JIRA_BROWSE}${esc(t.key)}" target="_blank" rel="noopener" title="issue id ${esc(t.id)}">${esc(t.key)}</a> ${esc(t.summary.replace(/\s*-\s*AB\s*Inbev.*$/i, ""))} (id ${esc(t.id)})`).join(" · ")}</p>` : ""}`;
   return `<div class="panel" role="region" aria-label="${esc(l.name)}">
 <div class="p-main">
   <div class="eyebrow">${esc(s.name)} · line</div><h3>${esc(l.name)}</h3>
-  <p class="small muted">Devices: ${esc(l.devices.join(", "))}${l.dose.length ? ` · dose: ${esc(l.dose.join(", "))}` : ""}${l.review ? " · <span class=\"pill warn\">mapping to review</span>" : ""}</p>
+  <p class="small muted">${l.deviceId ? `Device ID ${esc(l.deviceId)}` : `<span class="pill warn">not in config/sites.json</span>`}${l.devices.length ? ` · Insights names: ${esc(l.devices.join(", "))}` : ""}${l.row?.url ? ` · <a href="${esc(l.row.url)}" target="_blank" rel="noopener">Insights ↗</a>` : ""}${l.data ? "" : ` · <span class="pill">no data this week</span>`}</p>
   <table class="wk-table"><thead><tr><th>Week</th><th>Washes</th><th>Cleaning</th><th class="act">Time A</th><th class="prj">Time P</th><th class="act">Caustic A</th><th class="prj">Caustic P</th><th>Jira</th></tr></thead><tbody>${rows}</tbody></table>
-  <p class="small muted">Greyed weeks don't count in the totals. Percentages: savings ÷ (recorded + actualized), as in the Insights export.</p>
+  <p class="small muted">Greyed weeks don't count in the totals. Percentages: savings ÷ (recorded + actualized), from scripts/savings.py. ${esc(PRJ_USAGE)}</p>
 </div>
 <div class="p-side"><h4>Jira</h4>${jira}<button type="button" class="btn" data-act="close">Close</button></div>
 </div>`;
@@ -192,5 +207,5 @@ function reason(l) {
 }
 
 function footHtml() {
-  return `<footer class="foot muted small">Figures from the weekly Insights Summary exports in Depl-Savings (data/raw), per line as mapped in mapping/lines.json. A line's savings count when its Jira Line Task has "Include savings" ticked; ticked mid-week, it counts from the next Monday.</footer>`;
+  return `<footer class="foot muted small">Figures from scripts/savings.py over the weekly Insights Summary exports in Depl-Savings; lines as in config/sites.json. A line's savings count when its Jira Line Task has "Include savings" ticked; ticked mid-week, it counts from the next Monday.</footer>`;
 }
