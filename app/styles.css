@@ -91,8 +91,12 @@ code { font-family: var(--font-mono); font-size: 12px; }
 .box.ghost .gkey, .box.ghost .gstatus { font-size: 10px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .box.ghost .gkey { color: var(--accent); font-family: var(--font-mono); }
 .lines.ghosts { grid-column: 3; }
-.bname { font-size: 10.5px; line-height: 1.2; font-weight: 600; text-align: center; min-height: 26px; display: flex; align-items: center; justify-content: center; overflow-wrap: anywhere; }
-.spark { display: flex; gap: 1px; align-items: flex-end; height: 12px; }
+/* A line's name: always two lines high (cut off with "…"), so every box's rows line up. */
+.bname { font-size: 10.5px; line-height: 1.25; font-weight: 600; text-align: center; height: 2.5em; flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.box .bname + * { margin-top: 2px; }
+.pair b { overflow: hidden; text-overflow: clip; white-space: nowrap; }
+.pair b.usage { font-style: italic; font-weight: 600; }
+.spark { display: flex; gap: 1px; align-items: flex-end; height: 12px; flex: none; margin-top: auto; } /* trend and badge at the bottom */
 .spark i { flex: 1; border-radius: 2px; background: var(--act); min-height: 2px; }
 .spark i.off { background: var(--stage-off); }
 .spark i.none { background: transparent; border-bottom: 2px dotted var(--line); border-radius: 0; height: 0; min-height: 0; }
@@ -124,9 +128,10 @@ code { font-family: var(--font-mono); font-size: 12px; }
   .site { grid-template-columns: 104px 84px minmax(0, 1fr); gap: 6px; padding: 6px 8px; }
   .lines { gap: 3px; }
   .box { padding: 4px 3px; }
-  .box .pair { font-size: 9.5px; gap: 2px; grid-template-columns: 7px minmax(0, 1fr) minmax(0, 1fr); }
+  .box .pair { font-size: 9px; letter-spacing: -0.02em; gap: 1px; grid-template-columns: 6px minmax(0, 1fr) minmax(0, 1fr); }
+  .box { padding: 4px 2px; }
   .box .pair .k { font-size: 9px; }
-  .bname { font-size: 9.5px; min-height: 23px; }
+  .bname { font-size: 9.5px; }
   .box .badge { font-size: 8.5px; padding: 1px 2px; }
 }
 

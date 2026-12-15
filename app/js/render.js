@@ -127,7 +127,8 @@ const reasonText = (r) => (r == null ? null : REASONS[r] ?? (/^[a-z_]+$/.test(r)
 // A projected % on recorded usage (no actualized figure, so no reference base) is marked with "*".
 const prj = (v) => `${fmtPct(v?.projectedPct)}${v?.projectedBase === "usage" ? "*" : ""}`;
 const PRJ_USAGE = "* Projected ÷ recorded usage: there is no actualized figure yet (the model isn't deployed), so no reference base.";
-const pair = (label, v) => `<div class="pair"><span class="k">${label}</span><b class="act">${fmtPct(v?.actualPct)}</b><b class="prj"${v?.projectedBase === "usage" ? ` title="${esc(PRJ_USAGE)}"` : ""}>${prj(v)}</b></div>`;
+// In the boxes a projected % on recorded usage is set in italics (no "*": the boxes are narrow); the panel marks it "*".
+const pair = (label, v) => `<div class="pair"><span class="k">${label}</span><b class="act">${fmtPct(v?.actualPct)}</b><b class="prj${v?.projectedBase === "usage" ? " usage" : ""}"${v?.projectedBase === "usage" ? ` title="${esc(PRJ_USAGE.replace("* ", ""))}"` : ""}>${fmtPct(v?.projectedPct)}</b></div>`;
 
 function boxHtml(l, ui) {
   const open = ui.open === key(l);
@@ -186,7 +187,7 @@ ${s.unmatched.length ? `<p class="small muted">${s.name}'s Line Tasks not matche
   <div class="eyebrow">${esc(s.name)} · line</div><h3>${esc(l.name)}</h3>
   <p class="small muted">${l.deviceId ? `Device ID ${esc(l.deviceId)}` : `<span class="pill warn">not in config/sites.json</span>`}${l.devices.length ? ` · Insights names: ${esc(l.devices.join(", "))}` : ""}${l.row?.url ? ` · <a href="${esc(l.row.url)}" target="_blank" rel="noopener">Insights ↗</a>` : ""}${l.data ? "" : ` · <span class="pill">no data this week</span>`}</p>
   <table class="wk-table"><thead><tr><th>Week</th><th>Washes</th><th>Cleaning</th><th class="act">Time A</th><th class="prj">Time P</th><th class="act">Caustic A</th><th class="prj">Caustic P</th><th>Jira</th></tr></thead><tbody>${rows}</tbody></table>
-  <p class="small muted">Greyed weeks don't count in the totals. Percentages: savings ÷ (recorded + actualized), from scripts/savings.py. ${esc(PRJ_USAGE)}</p>
+  <p class="small muted">Greyed weeks don't count in the totals. Percentages: savings ÷ (recorded + actualized), from scripts/savings.py. ${esc(PRJ_USAGE)} In the line boxes it is set in italics.</p>
 </div>
 <div class="p-side"><h4>Jira</h4>${jira}<button type="button" class="btn" data-act="close">Close</button></div>
 </div>`;
