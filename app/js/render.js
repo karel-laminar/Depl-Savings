@@ -26,9 +26,9 @@ function headerHtml(vm, ui) {
   const j = ui.jira;
   const jiraTxt = j.phase === "ready" ? `Jira read ${j.at}` : j.phase === "loading" ? "Reading Jira…" : j.phase === "error" ? "Jira not read" : "Jira not connected";
   return `<header class="top">
-  <div class="title"><div class="eyebrow">Week over week · Insights exports + Jira</div><h1>ABI savings · Site &amp; line grid</h1></div>
-  <div class="period"><div class="range">${esc(fmtRange(vm.weekInfo))}</div><div class="eyebrow">Monday through Sunday · week ${vm.weekInfo?.week ?? ""}</div></div>
+  <h1>ABI savings</h1>
   <nav class="weeks" aria-label="Week">${weeks}</nav>
+  <span class="period" title="Monday through Sunday">${esc(fmtRange(vm.weekInfo))}</span>
   <div class="tools"><span class="jira-state ${j.phase}">${esc(jiraTxt)}</span><button type="button" class="btn" data-act="refresh"${j.phase === "loading" ? " disabled" : ""}>Refresh</button>${themeSwitch()}</div>
 </header>`;
 }
