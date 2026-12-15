@@ -1,0 +1,170 @@
+// The page's HTML from the view model (model.js). Strings only; main.js puts them in the page and handles clicks.
+import { STATES } from "./model.js";
+import { JIRA_BROWSE, SAVINGS_FIELD, TREND_WEEKS } from "./config.js";
+import { themeSwitch } from "../shared/theme.js";
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+export const fmtPct = (v) => (v == null ? "—" : v > 0 && v < 0.05 ? "<0.1%" : `${v.toFixed(1)}%`);
+export const fmtHours = (s) => { const m = Math.round((s ?? 0) / 60); return `${Math.floor(m / 60).toLocaleString("en-US")}h ${String(m % 60).padStart(2, "0")}m`; };
+export const fmtL = (l) => `${Math.round(l ?? 0).toLocaleString("en-US")} L`;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const fmtDay = (iso) => (iso ? `${+iso.slice(8, 10)} ${MONTHS[+iso.slice(5, 7) - 1]}` : "");
+export function fmtRange(w) {
+  if (!w) return "";
+  const [a, b] = [w.start, w.end];
+  return a.slice(5, 7) === b.slice(5, 7) ? `${+a.slice(8, 10)}–${fmtDay(b)} ${b.slice(0, 4)}` : `${fmtDay(a)} – ${fmtDay(b)} ${b.slice(0, 4)}`;
+}
+const key = (l) => `${l.site}|${l.name}`;
+
+export function pageHtml(vm, ui) {
+  return `${headerHtml(vm, ui)}${bannerHtml(vm, ui)}${kpisHtml(vm, ui)}${toolbarHtml(ui)}${gridHtml(vm, ui)}${footHtml()}`;
+}
+
+function headerHtml(vm, ui) {
+  const weeks = vm.weeks.slice(-8).map((w) =>
+    `<button type="button" class="wk" data-week="${w.start}" aria-pressed="${w.start === vm.week}">W${w.week}<span class="sub">${fmtDay(w.start)}</span></button>`).join("");
+  const j = ui.jira;
+  const jiraTxt = j.phase === "ready" ? `Jira read ${j.at}` : j.phase === "loading" ? "Reading Jira…" : j.phase === "error" ? "Jira not read" : "Jira not connected";
+  return `<header class="top">
+  <div class="title"><div class="eyebrow">Week over week · Insights exports + Jira</div><h1>ABI savings · Site &amp; line grid</h1></div>
+  <div class="period"><div class="range">${esc(fmtRange(vm.weekInfo))}</div><div class="eyebrow">Monday through Sunday · week ${vm.weekInfo?.week ?? ""}</div></div>
+  <nav class="weeks" aria-label="Week">${weeks}</nav>
+  <div class="tools"><span class="jira-state ${j.phase}">${esc(jiraTxt)}</span><button type="button" class="btn" data-act="refresh"${j.phase === "loading" ? " disabled" : ""}>Refresh</button>${themeSwitch()}</div>
+</header>`;
+}
+
+function bannerHtml(vm, ui) {
+  const j = ui.jira;
+  if (vm.checked) return "";
+  let msg;
+  if (j.phase === "error") msg = `Jira couldn't be read: ${esc(j.error)} Every line is counted until it can.`;
+  else if (j.phase === "ready" && !SAVINGS_FIELD) msg = `The "Include savings" field isn't set up yet (<code>app/js/config.js → SAVINGS_FIELD</code>), so every line is counted. Jira keys and statuses are shown.`;
+  else if (j.phase === "loading") msg = "Reading the Line Tasks from Jira…";
+  else msg = "Not connected to Jira (open this page in claude.ai with the Atlassian connector). Every line is counted.";
+  return `<div class="banner" role="status">${msg}</div>`;
+}
+
+function delta(now, prev, fmt) {
+  if (prev == null) return "";
+  const d = now - prev;
+  if (Math.abs(d) < 1e-9) return `<span class="delta">= last week</span>`;
+  return `<span class="delta">${d > 0 ? "▲" : "▼"} ${fmt(Math.abs(d))} vs last week</span>`;
+}
+
+function kpisHtml(vm, ui) {
+  const t = vm.totals.time, c = vm.totals.caustic, p = ui.prev;
+  const card = (title, note, a, aSub, pr, prSub, total, not, aPct, pPct) => `<section class="kpi">
+  <div class="kpi-h"><h2>${title}</h2><span class="note">${note}</span></div>
+  <div class="kpi-row">
+    <div><div class="lbl act">Actualized${vm.checked ? " · counted" : ""}</div><div class="big act">${a}</div><div class="small act">${aSub}</div></div>
+    <div><div class="lbl prj">Projected</div><div class="big prj">${pr}</div><div class="small prj">${prSub}</div></div>
+    <div class="sep"><div class="lbl">Total</div><div class="big muted">${total}</div>${vm.checked ? `<div class="small muted">${not}</div>` : ""}</div>
+  </div>
+  <div class="bar" aria-hidden="true"><span class="act" style="width:${Math.min(100, aPct ?? 0)}%"></span><span class="prj" style="width:${Math.min(100, pPct ?? 0)}%"></span></div>
+</section>`;
+  return `<div class="kpis">
+${card("Time savings", `Recorded cleaning: ${fmtHours(t.recordedS)}`, fmtHours(t.actualS), `${fmtPct(t.actualPct)} ${delta(t.actualS, p?.time.actualS, fmtHours)}`, fmtHours(t.projectedS), fmtPct(t.projectedPct),
+    fmtPct((t.actualPct ?? 0) + (t.projectedPct ?? 0)), `Not counted: ${fmtHours(t.notCountedS)}`, t.actualPct, t.projectedPct)}
+${card("Caustic savings", "Sites with caustic data in the export only", fmtL(c.actualL), `${fmtPct(c.actualPct)} ${delta(c.actualL, p?.caustic.actualL, fmtL)}`, fmtL(c.projectedL), fmtPct(c.projectedPct),
+    fmtPct((c.actualPct ?? 0) + (c.projectedPct ?? 0)), `Not counted: ${fmtL(c.notCountedL)}`, c.actualPct, c.projectedPct)}
+</div>`;
+}
+
+function toolbarHtml(ui) {
+  const f = (id, label) => `<button type="button" class="chip" data-filter="${id}" aria-pressed="${ui.filter === id}">${label}</button>`;
+  const legend = ["counts", "later", "planned", "notset", "nojira"].map((s) => `<span><i class="dot st-${s}"></i>${STATES[s].label}</span>`).join("");
+  return `<div class="toolbar"><span class="muted">Show</span>${f("all", "All lines")}${f("counted", "Counted")}${f("not", "Not counted")}${f("savings", "With savings")}<span class="grow"></span><span class="legend">${legend}</span></div>`;
+}
+
+const show = (l, filter) => filter === "all" || (filter === "counted" ? STATES[l.state].counted : filter === "not" ? !STATES[l.state].counted : (l.row?.time?.actualS ?? 0) > 0 || (l.row?.caustic?.actualL ?? 0) > 0);
+
+function gridHtml(vm, ui) {
+  const zones = vm.zones.map((z) => {
+    const sites = z.sites.map((s) => siteHtml(s, vm, ui)).join("");
+    return `<div class="zone"><div class="zone-name"><span>${esc(z.zone)}</span></div><div class="zone-sites">${sites}</div></div>`;
+  }).join("");
+  return `<div class="grid" role="region" aria-label="Sites and lines">
+<div class="grid-head"><span>Zone</span><span>Site · Insights</span><span>Site total<br><b class="act">A</b> <b class="prj">P</b></span><span>Lines · actualized and projected, time (T) and caustic (C)</span></div>
+${zones}</div>`;
+}
+
+function siteHtml(s, vm, ui) {
+  const st = s.wk.status, tot = s.wk.total;
+  const link = s.wk.url ? `<a href="${esc(s.wk.url)}" target="_blank" rel="noopener" class="ext" title="Open in Insights">${esc(s.name)} ↗</a>` : esc(s.name);
+  const sub = st === "downloaded" ? `${s.withSavings}/${s.lines.length} lines with savings` : st === "empty_export" ? "Empty export: no washes" : st === "not_exported" ? "Not exported" : "No export this week";
+  const head = `<div class="site-name">${link}<span class="muted small">${esc(sub)}</span></div>
+<div class="tbox">${pair("T", tot?.time)}${pair("C", tot?.caustic)}</div>`;
+  if (st !== "downloaded") {
+    return `<div class="site">${head}<div class="site-note">${esc(reasonText(s.wk.reason) ?? (st === "empty_export" ? "The export has headers and no washes." : "No export for this week."))}</div></div>`;
+  }
+  const lines = s.lines.filter((l) => show(l, ui.filter));
+  const boxes = lines.map((l) => boxHtml(l, ui)).join("") || `<div class="site-note">No line matches the filter.</div>`;
+  const open = s.lines.find((l) => key(l) === ui.open);
+  return `<div class="site">${head}<div class="lines">${boxes}</div>${open ? panelHtml(open, s, vm) : ""}</div>`;
+}
+
+const REASONS = { not_listed_in_insights_account: "Not listed in the current Insights account", no_configured_lines: "No lines configured in Insights", configuration_error: "Insights configuration error" };
+const reasonText = (r) => (r == null ? null : REASONS[r] ?? (/^[a-z_]+$/.test(r) ? r[0].toUpperCase() + r.slice(1).replace(/_/g, " ") : r));
+const pair = (label, v) => `<div class="pair"><span class="k">${label}</span><b class="act">${fmtPct(v?.actualPct)}</b><b class="prj">${fmtPct(v?.projectedPct)}</b></div>`;
+
+function boxHtml(l, ui) {
+  const max = Math.max(1, ...l.trend.map((t) => t.row?.time?.actualPct ?? 0));
+  const pad = Array.from({ length: Math.max(0, TREND_WEEKS - l.trend.length) }, () => '<i class="none"></i>').join("");
+  const spark = pad + l.trend.map((t) => `<i class="${STATES[t.state].counted ? "on" : "off"}" style="height:${2 + Math.round(14 * (t.row?.time?.actualPct ?? 0) / max)}px" title="W${t.week.week}: ${fmtPct(t.row?.time?.actualPct)}"></i>`).join("");
+  const open = ui.open === key(l);
+  return `<button type="button" class="box st-${l.state}${open ? " open" : ""}" data-open="${esc(key(l))}" aria-expanded="${open}">
+  <span class="bname">${esc(l.name)}</span>
+  ${pair("T", l.row?.time)}${pair("C", l.row?.caustic)}
+  <span class="spark" aria-hidden="true">${spark}</span>
+  <span class="badge st-${l.state}">${esc(badgeText(l))}</span>
+</button>`;
+}
+
+function badgeText(l) {
+  if (l.state === "later") return `From ${fmtDay(l.first)}`;
+  if (l.state === "planned" && l.info?.due) return `Planned ${fmtDay(l.info.due)}`;
+  return STATES[l.state].label;
+}
+
+function panelHtml(l, s, vm) {
+  const rows = [...l.trend].reverse().map((t) => {
+    const r = t.row;
+    return `<tr${STATES[t.state].counted ? "" : ' class="off"'}><td>W${t.week.week} · ${esc(fmtRange(t.week))}</td><td>${r ? r.washes : "—"}</td><td>${r?.time ? fmtHours(r.time.recordedS) : "—"}</td>
+<td class="act">${fmtPct(r?.time?.actualPct)}</td><td class="prj">${fmtPct(r?.time?.projectedPct)}</td><td class="act">${fmtPct(r?.caustic?.actualPct)}</td><td class="prj">${fmtPct(r?.caustic?.projectedPct)}</td>
+<td><span class="badge st-${t.state}">${esc(STATES[t.state].label)}</span></td></tr>`;
+  }).join("");
+  const m = l.match;
+  const jira = !vm.jiraRead ? `<p class="muted">Jira hasn't been read (see the note at the top).</p>` : m
+    ? `<p><a href="${JIRA_BROWSE}${esc(m.task.key)}" target="_blank" rel="noopener">${esc(m.task.key)}</a> · ${esc(m.task.summary)}</p>
+<p><span class="pill">${esc(m.task.status)}</span>${m.by === "name" ? ` <span class="pill warn" title="Pin it: set &quot;jira&quot;: &quot;${esc(m.task.id)}&quot; on this line in mapping/lines.json">matched by name</span>` : ""}</p>
+<div class="verdict st-${l.state}"><div class="eyebrow">Savings count?</div><div class="v">${esc(verdict(l))}</div><div class="small">${esc(reason(l))}</div></div>`
+    : `<div class="verdict st-nojira"><div class="eyebrow">Savings count?</div><div class="v">${vm.checked ? "No: no Line Task" : "No Line Task found"}</div><div class="small">Set "jira" (the Line Task's issue id) on this line in mapping/lines.json.</div></div>
+${s.unmatched.length ? `<p class="small muted">${s.name}'s Line Tasks not matched to a line: ${s.unmatched.map((t) => `<a href="${JIRA_BROWSE}${esc(t.key)}" target="_blank" rel="noopener" title="issue id ${esc(t.id)}">${esc(t.key)}</a> ${esc(t.summary.replace(/\s*-\s*AB\s*Inbev.*$/i, ""))} (id ${esc(t.id)})`).join(" · ")}</p>` : ""}`;
+  return `<div class="panel" role="region" aria-label="${esc(l.name)}">
+<div class="p-main">
+  <div class="eyebrow">${esc(s.name)} · line</div><h3>${esc(l.name)}</h3>
+  <p class="small muted">Devices: ${esc(l.devices.join(", "))}${l.dose.length ? ` · dose: ${esc(l.dose.join(", "))}` : ""}${l.review ? " · <span class=\"pill warn\">mapping to review</span>" : ""}</p>
+  <table class="wk-table"><thead><tr><th>Week</th><th>Washes</th><th>Cleaning</th><th class="act">Time A</th><th class="prj">Time P</th><th class="act">Caustic A</th><th class="prj">Caustic P</th><th>Jira</th></tr></thead><tbody>${rows}</tbody></table>
+  <p class="small muted">Greyed weeks don't count in the totals. Percentages: savings ÷ (recorded + actualized), as in the Insights export.</p>
+</div>
+<div class="p-side"><h4>Jira</h4>${jira}<button type="button" class="btn" data-act="close">Close</button></div>
+</div>`;
+}
+
+function verdict(l) {
+  return { counts: "Yes", later: `From ${fmtDay(l.first)}`, planned: "Not yet", notset: "No", nojira: "No", unchecked: "Not checked" }[l.state];
+}
+function reason(l) {
+  switch (l.state) {
+    case "counts": return l.info?.from ? `"Include savings" ticked on ${fmtDay(l.info.from)}: counted from the week of ${fmtDay(l.first)}.` : `"Include savings" is ticked, with no date: every week counts.`;
+    case "later": return `"Include savings" ticked on ${fmtDay(l.info.from)}: counted from the week of ${fmtDay(l.first)}.`;
+    case "planned": return `"Include savings" is on the Line Task but not ticked${l.info?.due ? ` (due ${fmtDay(l.info.due)})` : ""}.`;
+    case "notset": return `The Line Task has no "Include savings" item.`;
+    case "unchecked": return `"Include savings" isn't read yet (see the note at the top): counted for now.`;
+    default: return "";
+  }
+}
+
+function footHtml() {
+  return `<footer class="foot muted small">Figures from the weekly Insights Summary exports in Depl-Savings (data/raw), per line as mapped in mapping/lines.json. A line's savings count when its Jira Line Task has "Include savings" ticked; ticked mid-week, it counts from the next Monday.</footer>`;
+}

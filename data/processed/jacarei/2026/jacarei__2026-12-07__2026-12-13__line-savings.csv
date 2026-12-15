@@ -1,0 +1,2 @@
+line,jira_issue_id,devices,washes,time_recorded_s,time_actual_s,time_projected_s,time_actual_pct,time_projected_pct,caustic_source,caustic_used_l,caustic_actual_l,caustic_projected_l,caustic_actual_pct,caustic_projected_pct,raw_file
+(site total),,,0,,,,,,,,,,,,data/raw/jacarei/2026/jacarei__2026-12-07__2026-12-13__insights-summary.csv

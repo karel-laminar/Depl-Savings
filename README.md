@@ -12,11 +12,22 @@ abi-savings/
 │   ├── raw/{site-id}/{year}/{site-id}__{week-start}__{week-end}__insights-summary.csv
 │   └── processed/{site-id}/{year}/{site-id}__{week-start}__{week-end}__line-savings.csv
 ├── manifests/{week-start}__{week-end}.json
+├── mapping/lines.json                 which Insights devices make up each line (and its Jira Line Task)
 ├── reports/{week-start}__{week-end}/abi-savings.html
+├── app/                               the savings grid (claude.ai Artifact), see app/README.md
+├── tools/                             build.mjs (processed CSVs + app data), seed-mapping.mjs, publish-files.mjs
+├── tests/
+├── vendor/depl-apps/                  Git submodule: Depl-Apps, for its shared core (apps/shared)
 └── README.md
 ```
 
-Raw and processed year folders exist for all 23 sites. The processed and report folders are placeholders: this initial import contains only the 14 raw CSV exports, the weekly manifest and this README. `.gitkeep` files retain empty folders when committed to Git; they are not data or reports.
+Raw and processed year folders exist for all 23 sites. `.gitkeep` files retain empty folders when committed to Git; they are not data or reports. `data/processed` is written by `node tools/build.mjs` from the raw files and `mapping/lines.json`; never edit it by hand.
+
+Clone with `git clone --recurse-submodules` (or run `git submodule update --init` afterwards).
+
+## Savings grid app
+
+`app/` is a page over every week here: sites and lines with actualized and projected savings, week over week, and each line's Jira Line Task. A line's savings only count when its Line Task has "Include savings" ticked. How it works, the mapping and the weekly steps: [app/README.md](app/README.md).
 
 ## Filename rules
 
@@ -98,6 +109,7 @@ The original name is `laminar_insights_summary_page_export (N).csv`. Download `(
 3. Copy it unchanged into the site's year folder using the filename convention above.
 4. Add the weekly manifest with all 23 sites, including empty exports and unavailable sites. Record the actual export timestamp when known, and calculate the checksum from the copied file.
 5. Verify the copied bytes match the downloads, the manifest paths exist and the site statuses are complete.
-6. Save calculated outputs and the weekly overview separately in `data/processed` and `reports`, then review and commit the week's changes together.
+6. Run `node tools/seed-mapping.mjs` if the exports have new devices and review them in `mapping/lines.json`, then `node tools/build.mjs` (writes `data/processed` and `app/js/data.js`) and `npm test`.
+7. Review and commit the week's changes together, then republish the app.
 
 For processing, exclude an overlapping wash/record only under an explicit documented rule; do not infer reporting boundaries from CSV record minima and maxima. Avoid double-counting by importing each site/week's canonical raw file once.

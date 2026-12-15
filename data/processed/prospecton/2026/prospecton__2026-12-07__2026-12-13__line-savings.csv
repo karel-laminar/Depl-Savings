@@ -1,0 +1,10 @@
+line,jira_issue_id,devices,washes,time_recorded_s,time_actual_s,time_projected_s,time_actual_pct,time_projected_pct,caustic_source,caustic_used_l,caustic_actual_l,caustic_projected_l,caustic_actual_pct,caustic_projected_pct,raw_file
+CIP0-Brewhouse-4,,CIP0-Brewhouse-4,4,22271,0,0,0,0,,,,,,,data/raw/prospecton/2026/prospecton__2026-12-07__2026-12-13__insights-summary.csv
+CIP1A-Brewhouse-2,,CIP1A-Brewhouse-2,2,954,0,0,0,0,,,,,,,data/raw/prospecton/2026/prospecton__2026-12-07__2026-12-13__insights-summary.csv
+CIP1B-Wort-Main,,CIP1B-Wort-Main,11,138358,0,0,0,0,,,,,,,data/raw/prospecton/2026/prospecton__2026-12-07__2026-12-13__insights-summary.csv
+CIP4-FV-Yeast,,CIP4-FV-Yeast,8,47800,0,2088,0,4.368,,,,,,,data/raw/prospecton/2026/prospecton__2026-12-07__2026-12-13__insights-summary.csv
+CIP4-Racking,,CIP4-Racking,7,50018,0,2163.8,0,4.326,,,,,,,data/raw/prospecton/2026/prospecton__2026-12-07__2026-12-13__insights-summary.csv
+CIP5-FV,,CIP5-FV,22,414666,0,12007.6,0,2.896,,,,,,,data/raw/prospecton/2026/prospecton__2026-12-07__2026-12-13__insights-summary.csv
+CIP5-SV,,CIP5-SV,23,292886,0,0,0,0,,,,,,,data/raw/prospecton/2026/prospecton__2026-12-07__2026-12-13__insights-summary.csv
+CIP7-BBT,,CIP7-BBT,79,356466,0,1443,0,0.405,,,,,,,data/raw/prospecton/2026/prospecton__2026-12-07__2026-12-13__insights-summary.csv
+(site total),,CIP0-Brewhouse-4 | CIP1A-Brewhouse-2 | CIP1B-Wort-Main | CIP4-FV-Yeast | CIP4-Racking | CIP5-FV | CIP5-SV | CIP7-BBT,156,1323419,0,17702.5,0,1.338,,,,,,,data/raw/prospecton/2026/prospecton__2026-12-07__2026-12-13__insights-summary.csv

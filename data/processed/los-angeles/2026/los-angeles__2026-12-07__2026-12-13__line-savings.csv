@@ -1,0 +1,7 @@
+line,jira_issue_id,devices,washes,time_recorded_s,time_actual_s,time_projected_s,time_actual_pct,time_projected_pct,caustic_source,caustic_used_l,caustic_actual_l,caustic_projected_l,caustic_actual_pct,caustic_projected_pct,raw_file
+BH2-Pump-5,,BH2-Pump-5,9,59613,0,2232,0,3.744,,,,,,,data/raw/los-angeles/2026/los-angeles__2026-12-07__2026-12-13__insights-summary.csv
+SH4-CIP-Pump-1,,SH4-CIP-Pump-1,29,276981,0,8409.9,0,3.036,,,,,,,data/raw/los-angeles/2026/los-angeles__2026-12-07__2026-12-13__insights-summary.csv
+SH4-CIP-Pump-4,,SH4-CIP-Pump-4,44,363837,0,12538.4,0,3.446,,,,,,,data/raw/los-angeles/2026/los-angeles__2026-12-07__2026-12-13__insights-summary.csv
+SH44-CIP-Pump-1,,SH44-CIP-Pump-1,5,33041,0,0,0,0,,,,,,,data/raw/los-angeles/2026/los-angeles__2026-12-07__2026-12-13__insights-summary.csv
+SH44-CIP-Pump-3,,SH44-CIP-Pump-3,5,95285,0,0,0,0,,,,,,,data/raw/los-angeles/2026/los-angeles__2026-12-07__2026-12-13__insights-summary.csv
+(site total),,BH2-Pump-5 | Caustic-Makeup-BH | Caustic-Makeup-Ferm | SH4-CIP-Pump-1 | SH4-CIP-Pump-4 | SH44-CIP-Pump-1 | SH44-CIP-Pump-3,125,838377,0,23180.3,0,2.765,,,,,,,data/raw/los-angeles/2026/los-angeles__2026-12-07__2026-12-13__insights-summary.csv

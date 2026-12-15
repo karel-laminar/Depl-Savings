@@ -1,0 +1,827 @@
+{
+  "schema_version": 1,
+  "sites": {
+    "alrode": {
+      "lines": [
+        {
+          "name": "BBT-Vessel-CIP-1",
+          "devices": [
+            "BBT-Vessel-CIP-1"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "BBT-Vessel-CIP-2",
+          "devices": [
+            "BBT-Vessel-CIP-2"
+          ],
+          "dose": [
+            "BBT-Vessel-CIP-2-Acid-Dose"
+          ],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Cellar-2-CIP",
+          "devices": [
+            "Cellar-2-CIP"
+          ],
+          "dose": [
+            "Cellar-2-CIP-Acid-Dose",
+            "Cellar-2-CIP-Caustic-Dose"
+          ],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "GPA-Cold-FV-CIP-1",
+          "devices": [
+            "GPA-Cold-FV-CIP-1"
+          ],
+          "dose": [
+            "GPA-Cold-FV-CIP-1-Acid-Dose"
+          ],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "GPA-Cold-FV-CIP-2",
+          "devices": [
+            "GPA-Cold-FV-CIP-2"
+          ],
+          "dose": [
+            "GPA-Cold-FV-CIP-2-Acid-Dose",
+            "GPA-Cold-FV-CIP-2-Caustic-Dose"
+          ],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "GPA-Cold-SV-CIP",
+          "devices": [
+            "GPA-Cold-SV-CIP"
+          ],
+          "dose": [
+            "GPA-Cold-SV-CIP-Acid-Dose"
+          ],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "GPA-Hot-CIP-Line-2",
+          "devices": [
+            "GPA-Hot-CIP-Line-2"
+          ],
+          "dose": [
+            "GPA-Hot-CIP-Line-2-Caustic-Dose"
+          ],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "GPA-Hot-CIP-Line-3",
+          "devices": [
+            "GPA-Hot-CIP-Line-3"
+          ],
+          "dose": [
+            "GPA-Hot-CIP-Line-3-Caustic-Dose"
+          ],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "GPA-Hot-CIP-Line-4",
+          "devices": [
+            "GPA-Hot-CIP-Line-4"
+          ],
+          "dose": [
+            "GPA-Hot-CIP-Line-4-Caustic-Dose"
+          ],
+          "jira": null,
+          "review": true
+        }
+      ],
+      "site_dose": []
+    },
+    "apan": {
+      "lines": [
+        {
+          "name": "Brewhouse 1",
+          "devices": [
+            "Brewhouse 1"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Brewhouse2",
+          "devices": [
+            "Brewhouse2"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Fermentation 1",
+          "devices": [
+            "Fermentation 1"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Fermentation2",
+          "devices": [
+            "Fermentation2"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Filtration",
+          "devices": [
+            "Filtration"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Yeast1",
+          "devices": [
+            "Yeast1"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Yeast2",
+          "devices": [
+            "Yeast2"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Yeast3",
+          "devices": [
+            "Yeast3"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Yeast4",
+          "devices": [
+            "Yeast4"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        }
+      ],
+      "site_dose": [
+        "Caustic-Dosage"
+      ]
+    },
+    "cartersville": {
+      "lines": [
+        {
+          "name": "Chips-CIP-Header-1",
+          "devices": [
+            "Chips-CIP-Header-1"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Chips-CIP-Header-2",
+          "devices": [
+            "Chips-CIP-Header-2"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Chips-CIP-Header-3",
+          "devices": [
+            "Chips-CIP-Header-3"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Chips-CIP-Header-4",
+          "devices": [
+            "Chips-CIP-Header-4"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Ferm-CIP-Header-1",
+          "devices": [
+            "Ferm-CIP-Header-1"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Ferm-CIP-Header-2",
+          "devices": [
+            "Ferm-CIP-Header-2"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Ferm-CIP-Header-3",
+          "devices": [
+            "Ferm-CIP-Header-3"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Ferm-CIP-Header-4",
+          "devices": [
+            "Ferm-CIP-Header-4"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Ferm-CIP-Header-5",
+          "devices": [
+            "Ferm-CIP-Header-5"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Ferm-CIP-Header-6",
+          "devices": [
+            "Ferm-CIP-Header-6"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Ferm-CIP-Header-7",
+          "devices": [
+            "Ferm-CIP-Header-7"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        }
+      ],
+      "site_dose": [
+        "Caustic-Chips-Dosage",
+        "Caustic-Ferm-CIP-H-1"
+      ]
+    },
+    "chamdor": {
+      "lines": [
+        {
+          "name": "Wort-Cooling-Line-2",
+          "devices": [
+            "Wort-Cooling-Line-2"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Yeast-CIP-1",
+          "devices": [
+            "Yeast-CIP-1"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Yeast-Line-Hot-CIP",
+          "devices": [
+            "Yeast-Line-Hot-CIP"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        }
+      ],
+      "site_dose": []
+    },
+    "hyderabad": {
+      "lines": [
+        {
+          "name": "Cold CIP Line",
+          "devices": [
+            "Cold CIP Line"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        }
+      ],
+      "site_dose": []
+    },
+    "leuven": {
+      "lines": [
+        {
+          "name": "CIP-A",
+          "devices": [
+            "CIP-A"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        }
+      ],
+      "site_dose": [
+        "Acid-Dosage"
+      ]
+    },
+    "los-angeles": {
+      "lines": [
+        {
+          "name": "BH2-Pump-5",
+          "devices": [
+            "BH2-Pump-5"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "SH4-CIP-Pump-1",
+          "devices": [
+            "SH4-CIP-Pump-1"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "SH4-CIP-Pump-4",
+          "devices": [
+            "SH4-CIP-Pump-4"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "SH44-CIP-Pump-1",
+          "devices": [
+            "SH44-CIP-Pump-1"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "SH44-CIP-Pump-3",
+          "devices": [
+            "SH44-CIP-Pump-3"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        }
+      ],
+      "site_dose": [
+        "Caustic-Makeup-BH",
+        "Caustic-Makeup-Ferm"
+      ]
+    },
+    "munich": {
+      "lines": [
+        {
+          "name": "Cold-Block-CIP-Switchboards-1",
+          "devices": [
+            "Cold-Block-CIP-Switchboards-1"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Cold-Block-CIP-Switchboards-2",
+          "devices": [
+            "Cold-Block-CIP-Switchboards-2"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Cold-Block-CIP-Switchboards-3",
+          "devices": [
+            "Cold-Block-CIP-Switchboards-3"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Filtration",
+          "devices": [
+            "Filtration"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Filtration-CIP-1",
+          "devices": [
+            "Filtration-CIP-1"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Filtration-CIP-2",
+          "devices": [
+            "Filtration-CIP-2"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        }
+      ],
+      "site_dose": []
+    },
+    "newlands": {
+      "lines": [
+        {
+          "name": "BBT CIP 1",
+          "devices": [
+            "BBT CIP 1"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "BBT CIP 2",
+          "devices": [
+            "BBT CIP 2"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "BH 1 WORT",
+          "devices": [
+            "BH 1 WORT"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "BH 2 WORT",
+          "devices": [
+            "BH 2 WORT"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "BH CIP 1",
+          "devices": [
+            "BH CIP 1"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "BH CIP 2",
+          "devices": [
+            "BH CIP 2"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Filtration Main",
+          "devices": [
+            "Filtration Main"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "Filtration Vessel",
+          "devices": [
+            "Filtration Vessel"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "FV CIP 2",
+          "devices": [
+            "FV CIP 2"
+          ],
+          "dose": [
+            "FV-Acid-Dosage",
+            "FV-Caustic-Dosage"
+          ],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "SV CIP 2",
+          "devices": [
+            "SV CIP 2"
+          ],
+          "dose": [
+            "SV-Acid-Dosage"
+          ],
+          "jira": null,
+          "review": true
+        }
+      ],
+      "site_dose": []
+    },
+    "prospecton": {
+      "lines": [
+        {
+          "name": "CIP0-Brewhouse-4",
+          "devices": [
+            "CIP0-Brewhouse-4"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "CIP1A-Brewhouse-2",
+          "devices": [
+            "CIP1A-Brewhouse-2"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "CIP1B-Wort-Main",
+          "devices": [
+            "CIP1B-Wort-Main"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "CIP4-FV-Yeast",
+          "devices": [
+            "CIP4-FV-Yeast"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "CIP4-Racking",
+          "devices": [
+            "CIP4-Racking"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "CIP5-FV",
+          "devices": [
+            "CIP5-FV"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "CIP5-SV",
+          "devices": [
+            "CIP5-SV"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "CIP7-BBT",
+          "devices": [
+            "CIP7-BBT"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        }
+      ],
+      "site_dose": []
+    },
+    "rio": {
+      "lines": [
+        {
+          "name": "CIP Ferm",
+          "devices": [
+            "CIP Ferm"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "CIP Soda",
+          "devices": [
+            "CIP Soda"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "CIP1-F1",
+          "devices": [
+            "CIP1-F1"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "CIP1-F2",
+          "devices": [
+            "CIP1-F2"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "CIP2-F1",
+          "devices": [
+            "CIP2-F1"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "CIP2-F2",
+          "devices": [
+            "CIP2-F2"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        }
+      ],
+      "site_dose": []
+    },
+    "rosslyn": {
+      "lines": [
+        {
+          "name": "CIP-25N",
+          "devices": [
+            "CIP-25N"
+          ],
+          "dose": [
+            "Caustic-CIP-25N"
+          ],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "CIP-231",
+          "devices": [
+            "CIP-231"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "CIP-261",
+          "devices": [
+            "CIP-261"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "CIP-331",
+          "devices": [
+            "CIP-331"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "CIP-411",
+          "devices": [
+            "CIP-411"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "CIP-421",
+          "devices": [
+            "CIP-421"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "CIP-431",
+          "devices": [
+            "CIP-431"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        }
+      ],
+      "site_dose": []
+    },
+    "st-louis": {
+      "lines": [
+        {
+          "name": "SH17-SYS1",
+          "devices": [
+            "SH17-SYS1"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "SH17-SYS2",
+          "devices": [
+            "SH17-SYS2"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "SH17-SYS3",
+          "devices": [
+            "SH17-SYS3"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        },
+        {
+          "name": "SH17-SYS4",
+          "devices": [
+            "SH17-SYS4"
+          ],
+          "dose": [],
+          "jira": null,
+          "review": true
+        }
+      ],
+      "site_dose": [
+        "Chem-Dosage"
+      ]
+    }
+  }
+}

@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+// The page in a real browser, against a fake Atlassian connector (synthetic Line Tasks, no real Jira data):
+// it loads without errors, shows the grid, reads Jira, folds a line open with its Line Task, and saves screenshots.
+//   node tests/browser.cjs [screenshot folder]
+// Needs Playwright with Chromium (npm i -g playwright, or the one already installed).
+const { chromium } = require("playwright");
+const http = require("http"), fs = require("fs"), path = require("path"), assert = require("assert/strict");
+
+const ROOT = path.join(__dirname, "..", "app");
+const OUT = process.argv[2] ?? null;
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
+const server = http.createServer((q, r) => {
+  let p = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]));
+  if (p.endsWith(path.sep)) p += "index.html";
+  fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "content-type": TYPES[path.extname(p)] ?? "text/plain" }); r.end(b); });
+});
+
+// The fake connector: one search answer in the connector's 29 Oct 2026 shape, wrapped as claude.ai's mcp capability
+// answers ({ payload }).
+const FAKE = `window.claude = { use: async (cap) => cap !== "mcp" ? null : ({
+  callTool: async (server, tool, input) => {
+    if (tool !== "searchJiraIssuesUsingJql") throw { code: "tool_error", message: "unexpected tool " + tool };
+    window.__calls = (window.__calls ?? []).concat([{ tool, input }]);
+    return { payload: { data: { isLast: true, issues: [
+      { id: "900001", key: "DE-90001", fields: { summary: "GPA Hot CIP Line 3 - AB Inbev Alrode", status: { name: "Operational", statusCategory: { key: "done" } } } },
+      { id: "900002", key: "DE-90002", fields: { summary: "Some other line - AB Inbev Alrode", status: { name: "Installation", statusCategory: { key: "indeterminate" } } } },
+    ] } } };
+  },
+}) };`;
+
+(async () => {
+  await new Promise((ok) => server.listen(0, ok));
+  const url = `http://localhost:${server.address().port}/`;
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, body: "" }));
+  await page.addInitScript(FAKE);
+  try {
+    await page.goto(url);
+    await page.waitForSelector(".jira-state.ready");
+    assert.match(await page.textContent(".top h1"), /ABI savings/);
+    assert.equal(await page.locator(".site").count(), 23, "every site in the manifest");
+    assert.match(await page.textContent(".banner"), /Include savings" field isn't set up/);
+    const calls = await page.evaluate(() => window.__calls);
+    assert.equal(calls.length, 1);
+    assert.match(calls[0].input.jql, /issuetype = 11386/);
+    if (OUT) await page.screenshot({ path: path.join(OUT, "grid.png") });
+
+    await page.click('[data-open="alrode|GPA-Hot-CIP-Line-3"]');
+    const panel = page.locator(".panel");
+    assert.match(await panel.textContent(), /DE-90001/);
+    assert.match(await panel.textContent(), /matched by name/);
+    assert.match(await panel.textContent(), /9\.4%/);
+    if (OUT) await panel.screenshot({ path: path.join(OUT, "panel.png") });
+
+    await page.click('[data-open="alrode|BBT-Vessel-CIP-1"]');
+    assert.match(await page.locator(".panel").textContent(), /DE-90002/, "unmatched Line Tasks are listed for the mapping");
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator(".panel").count(), 0);
+
+    await page.click('[data-filter="savings"]');
+    assert.ok((await page.locator(".box").count()) < 100);
+    assert.deepEqual(errors, []);
+    console.log("browser test passed");
+  } finally {
+    await browser.close();
+    server.close();
+  }
+})().catch((e) => { console.error(e); process.exit(1); });

@@ -1,0 +1,86 @@
+// The "Include savings" item, the week rule, matching Line Tasks to lines, and the page's totals.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { includeSavings, countsInWeek, firstCountingWeek } from "../app/js/savings.js";
+import { matchSite, splitSummary, squash } from "../app/js/match.js";
+import { viewModel } from "../app/js/model.js";
+
+test("the item's states", () => {
+  assert.deepEqual(includeSavings(null), { state: "none", from: null, due: null });
+  assert.deepEqual(includeSavings("- [x] Something else (done 2026-11-01)"), { state: "none", from: null, due: null });
+  assert.deepEqual(includeSavings("- [ ] Include savings (due 2026-12-20)"), { state: "planned", from: null, due: "2026-12-20" });
+  assert.deepEqual(includeSavings("- [x] Include savings (done 2026-11-27)"), { state: "included", from: "2026-11-27", due: null });
+  assert.deepEqual(includeSavings("- [x] Include savings"), { state: "included", from: null, due: null });
+  assert.equal(includeSavings("Notes\n- [ ] Other\n- [X]  include SAVINGS  (done 2026-11-30)\n").state, "included", "any case, other items and text around it");
+});
+
+test("the item from HTML and from a Jira document", () => {
+  const html = '<ul data-type="task-list" data-local-id="l1"><li data-type="task-item" data-local-id="a"><input type="checkbox" checked> Include savings (done 2026-11-30)</li></ul>';
+  assert.equal(includeSavings(html).from, "2026-11-30");
+  const doc = { type: "doc", content: [{ type: "taskList", content: [{ type: "taskItem", attrs: { state: "DONE" }, content: [{ type: "text", text: "Include savings (done 2026-12-01)" }] }] }] };
+  assert.deepEqual(includeSavings(doc), { state: "included", from: "2026-12-01", due: null });
+});
+
+test("which weeks count", () => {
+  const thu = { state: "included", from: "2026-11-26" };      // a Thursday
+  assert.equal(firstCountingWeek(thu), "2026-11-30");
+  assert.equal(countsInWeek(thu, "2026-11-23"), false, "not the week it was ticked in");
+  assert.equal(countsInWeek(thu, "2026-11-30"), true);
+  const mon = { state: "included", from: "2026-12-07" };      // a Monday: that week counts
+  assert.equal(countsInWeek(mon, "2026-12-07"), true);
+  assert.equal(countsInWeek(mon, "2026-11-30"), false);
+  assert.equal(countsInWeek({ state: "included", from: null }, "2020-01-06"), true, "no date: every week");
+  assert.equal(countsInWeek({ state: "planned", due: "2026-12-01" }, "2026-12-07"), false);
+  assert.equal(countsInWeek({ state: "none" }, "2026-12-07"), false);
+});
+
+test("Line Task summaries and name matching", () => {
+  assert.deepEqual(splitSummary("CIP 25N - AB Inbev Rosslyn"), { line: "CIP 25N", site: "Rosslyn" });
+  assert.equal(splitSummary("Something else"), null);
+  assert.equal(squash("Fermentation 1 (CIP 2.5)"), squash("Fermentation 1"));
+  const site = { name: "Rosslyn", lines: [{ name: "CIP-25N", devices: ["CIP-25N"] }, { name: "CIP-231", devices: ["CIP-231"], jira: "9" }, { name: "CIP-999", devices: ["CIP-999"] }] };
+  const tasks = [
+    { id: "1", key: "DE-1", summary: "CIP 25N - AB Inbev Rosslyn" },
+    { id: "2", key: "DE-2", summary: "CIP 25N - AB Inbev Alrode" },     // another site
+    { id: "9", key: "DE-9", summary: "Renamed line - AB Inbev Rosslyn" },
+  ];
+  const m = matchSite(site, tasks);
+  assert.deepEqual([m.get("CIP-25N").task.key, m.get("CIP-25N").by], ["DE-1", "name"]);
+  assert.deepEqual([m.get("CIP-231").task.key, m.get("CIP-231").by], ["DE-9", "id"], "the mapping's id wins over the name");
+  assert.equal(m.has("CIP-999"), false);
+});
+
+test("totals count only the lines whose savings count", () => {
+  const row = (a, rec = 1000) => ({ washes: 1, time: { recordedS: rec, actualS: a, projectedS: 5, actualPct: (100 * a) / (rec + a), projectedPct: 0 }, caustic: null });
+  const DATA = {
+    weeks: [{ start: "2026-11-30", end: "2026-12-06", week: 49 }, { start: "2026-12-07", end: "2026-12-13", week: 50 }],
+    sites: [{ id: "x", name: "Xville", zone: "AFR",
+      weeks: { "2026-11-30": { status: "downloaded", total: row(30, 3000) }, "2026-12-07": { status: "downloaded", total: row(30, 3000) } },
+      lines: [
+        { name: "L1", devices: ["L1"], dose: [], weeks: { "2026-11-30": row(10), "2026-12-07": row(10) } },
+        { name: "L2", devices: ["L2"], dose: [], weeks: { "2026-11-30": row(20), "2026-12-07": row(20) } },
+        { name: "L3", devices: ["L3"], dose: [], weeks: { "2026-12-07": row(0) } },
+      ] }],
+  };
+  const tasks = [
+    { id: "1", key: "DE-1", summary: "L1 - AB Inbev Xville", status: "Operational", savings: "- [x] Include savings (done 2026-12-03)" },
+    { id: "2", key: "DE-2", summary: "L2 - AB Inbev Xville", status: "Validation", savings: "- [ ] Include savings (due 2026-12-20)" },
+  ];
+  const jira = { phase: "ready", tasks };
+  const w50 = viewModel(DATA, "2026-12-07", jira, { field: "customfield_1" });
+  const st = Object.fromEntries(w50.zones[0].sites[0].lines.map((l) => [l.name, l.state]));
+  assert.deepEqual(st, { L1: "counts", L2: "planned", L3: "nojira" });
+  assert.equal(w50.totals.time.actualS, 10);
+  assert.equal(w50.totals.time.notCountedS, 20);
+  assert.equal(w50.checked, true);
+  const w49 = viewModel(DATA, "2026-11-30", jira, { field: "customfield_1" });
+  assert.equal(w49.zones[0].sites[0].lines[0].state, "later", "ticked on Thursday 3 Dec: week 49 doesn't count");
+  assert.equal(w49.totals.time.actualS, 0);
+  // Without the field (or without Jira) nothing is checked and every line counts.
+  const open = viewModel(DATA, "2026-12-07", jira, { field: null });
+  assert.equal(open.checked, false);
+  assert.equal(open.totals.time.actualS, 30);
+  assert.equal(viewModel(DATA, "2026-12-07", { phase: "off" }, { field: "customfield_1" }).totals.time.actualS, 30);
+  // The trend lists the weeks up to the chosen one, with each week's state.
+  assert.deepEqual(w50.zones[0].sites[0].lines[0].trend.map((t) => t.state), ["later", "counts"]);
+});

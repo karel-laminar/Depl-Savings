@@ -1,0 +1,8 @@
+line,jira_issue_id,devices,washes,time_recorded_s,time_actual_s,time_projected_s,time_actual_pct,time_projected_pct,caustic_source,caustic_used_l,caustic_actual_l,caustic_projected_l,caustic_actual_pct,caustic_projected_pct,raw_file
+Cold-Block-CIP-Switchboards-1,,Cold-Block-CIP-Switchboards-1,8,53026,0,6347.4,0,11.97,,,,,,,data/raw/munich/2026/munich__2026-12-07__2026-12-13__insights-summary.csv
+Cold-Block-CIP-Switchboards-2,,Cold-Block-CIP-Switchboards-2,18,119124,0,14385.4,0,12.076,,,,,,,data/raw/munich/2026/munich__2026-12-07__2026-12-13__insights-summary.csv
+Cold-Block-CIP-Switchboards-3,,Cold-Block-CIP-Switchboards-3,5,59470,0,0,0,0,,,,,,,data/raw/munich/2026/munich__2026-12-07__2026-12-13__insights-summary.csv
+Filtration,,Filtration,4,107943,0,0,0,0,,,,,,,data/raw/munich/2026/munich__2026-12-07__2026-12-13__insights-summary.csv
+Filtration-CIP-1,,Filtration-CIP-1,19,83423,0,0,0,0,,,,,,,data/raw/munich/2026/munich__2026-12-07__2026-12-13__insights-summary.csv
+Filtration-CIP-2,,Filtration-CIP-2,14,70499,0,0,0,0,,,,,,,data/raw/munich/2026/munich__2026-12-07__2026-12-13__insights-summary.csv
+(site total),,Cold-Block-CIP-Switchboards-1 | Cold-Block-CIP-Switchboards-2 | Cold-Block-CIP-Switchboards-3 | Filtration | Filtration-CIP-1 | Filtration-CIP-2,68,493485,0,20732.8,0,4.201,,,,,,,data/raw/munich/2026/munich__2026-12-07__2026-12-13__insights-summary.csv

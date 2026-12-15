@@ -1,0 +1,3 @@
+line,jira_issue_id,devices,washes,time_recorded_s,time_actual_s,time_projected_s,time_actual_pct,time_projected_pct,caustic_source,caustic_used_l,caustic_actual_l,caustic_projected_l,caustic_actual_pct,caustic_projected_pct,raw_file
+Cold CIP Line,,Cold CIP Line,20,47019,3360,242.2,6.669,0.481,,,,,,,data/raw/hyderabad/2026/hyderabad__2026-12-07__2026-12-13__insights-summary.csv
+(site total),,Cold CIP Line,20,47019,3360,242.2,6.669,0.481,,,,,,,data/raw/hyderabad/2026/hyderabad__2026-12-07__2026-12-13__insights-summary.csv

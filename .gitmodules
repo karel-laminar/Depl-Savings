@@ -1,0 +1,3 @@
+[submodule "vendor/depl-apps"]
+	path = vendor/depl-apps
+	url = https://github.com/karel-laminar/depl-apps

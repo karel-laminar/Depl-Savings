@@ -1,0 +1,12 @@
+line,jira_issue_id,devices,washes,time_recorded_s,time_actual_s,time_projected_s,time_actual_pct,time_projected_pct,caustic_source,caustic_used_l,caustic_actual_l,caustic_projected_l,caustic_actual_pct,caustic_projected_pct,raw_file
+BBT CIP 1,,BBT CIP 1,35,208421,19891.6,5466.9,8.712,2.394,saved_percentage,0,0,0,,,data/raw/newlands/2026/newlands__2026-12-07__2026-12-13__insights-summary.csv
+BBT CIP 2,,BBT CIP 2,39,267734,0,0,0,0,saved_percentage,0,0,0,,,data/raw/newlands/2026/newlands__2026-12-07__2026-12-13__insights-summary.csv
+BH 1 WORT,,BH 1 WORT,14,59045,0,0,0,0,saved_percentage,2282,0,0,0,0,data/raw/newlands/2026/newlands__2026-12-07__2026-12-13__insights-summary.csv
+BH 2 WORT,,BH 2 WORT,14,66678,12736.4,179.2,16.038,0.226,saved_percentage,1122.2,890.6,0,44.247,0,data/raw/newlands/2026/newlands__2026-12-07__2026-12-13__insights-summary.csv
+BH CIP 1,,BH CIP 1,10,52666,2400,93,4.358,0.169,saved_percentage,1024.4,485.7,0,32.165,0,data/raw/newlands/2026/newlands__2026-12-07__2026-12-13__insights-summary.csv
+BH CIP 2,,BH CIP 2,4,12715,3420,143,21.196,0.886,saved_percentage,1686.9,962.2,0,36.322,0,data/raw/newlands/2026/newlands__2026-12-07__2026-12-13__insights-summary.csv
+Filtration Main,,Filtration Main,23,84569,6490.9,2717.6,7.128,2.984,saved_percentage,0,0,0,,,data/raw/newlands/2026/newlands__2026-12-07__2026-12-13__insights-summary.csv
+Filtration Vessel,,Filtration Vessel,33,66060,10194.4,228.4,13.369,0.3,saved_percentage,0,0,0,,,data/raw/newlands/2026/newlands__2026-12-07__2026-12-13__insights-summary.csv
+FV CIP 2,,FV CIP 2 | FV-Acid-Dosage | FV-Caustic-Dosage,117,189621,2320.8,962.6,1.209,0.501,saved_percentage,3035.3,310.4,0,9.276,0,data/raw/newlands/2026/newlands__2026-12-07__2026-12-13__insights-summary.csv
+SV CIP 2,,SV CIP 2 | SV-Acid-Dosage,65,289734,0,4758.4,0,1.642,saved_percentage,0,0,0,,,data/raw/newlands/2026/newlands__2026-12-07__2026-12-13__insights-summary.csv
+(site total),,BBT CIP 1 | BBT CIP 2 | BH 1 WORT | BH 2 WORT | BH CIP 1 | BH CIP 2 | FV CIP 2 | FV-Acid-Dosage | FV-Caustic-Dosage | Filtration Main | Filtration Vessel | SV CIP 2 | SV-Acid-Dosage,354,1297243,57454.1,14549.1,4.241,1.074,saved_percentage,9150.8,2648.9,0,22.449,0,data/raw/newlands/2026/newlands__2026-12-07__2026-12-13__insights-summary.csv

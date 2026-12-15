@@ -1,0 +1,5 @@
+line,jira_issue_id,devices,washes,time_recorded_s,time_actual_s,time_projected_s,time_actual_pct,time_projected_pct,caustic_source,caustic_used_l,caustic_actual_l,caustic_projected_l,caustic_actual_pct,caustic_projected_pct,raw_file
+Wort-Cooling-Line-2,,Wort-Cooling-Line-2,8,70758,0,8984.3,0,12.697,,,,,,,data/raw/chamdor/2026/chamdor__2026-12-07__2026-12-13__insights-summary.csv
+Yeast-CIP-1,,Yeast-CIP-1,17,128210,0,11129.5,0,8.681,,,,,,,data/raw/chamdor/2026/chamdor__2026-12-07__2026-12-13__insights-summary.csv
+Yeast-Line-Hot-CIP,,Yeast-Line-Hot-CIP,12,93346,0,10682.7,0,11.444,,,,,,,data/raw/chamdor/2026/chamdor__2026-12-07__2026-12-13__insights-summary.csv
+(site total),,Wort-Cooling-Line-2 | Yeast-CIP-1 | Yeast-Line-Hot-CIP,37,292314,0,30796.5,0,10.535,,,,,,,data/raw/chamdor/2026/chamdor__2026-12-07__2026-12-13__insights-summary.csv

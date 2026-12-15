@@ -1,0 +1,14 @@
+{
+  "name": "abi-savings",
+  "private": true,
+  "type": "module",
+  "description": "ABI weekly savings archive and the savings grid app (a claude.ai Artifact). No runtime dependencies, no build step for the page.",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "node tools/build.mjs --check",
+    "seed": "node tools/seed-mapping.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.cjs",
+    "publish-files": "node tools/publish-files.mjs"
+  }
+}

@@ -1,0 +1,9 @@
+line,jira_issue_id,devices,washes,time_recorded_s,time_actual_s,time_projected_s,time_actual_pct,time_projected_pct,caustic_source,caustic_used_l,caustic_actual_l,caustic_projected_l,caustic_actual_pct,caustic_projected_pct,raw_file
+CIP-25N,,CIP-25N | Caustic-CIP-25N,142,414727,184,43700.6,0.044,10.533,,,,,,,data/raw/rosslyn/2026/rosslyn__2026-12-07__2026-12-13__insights-summary.csv
+CIP-231,,CIP-231,89,181216,0,0,0,0,,,,,,,data/raw/rosslyn/2026/rosslyn__2026-12-07__2026-12-13__insights-summary.csv
+CIP-261,,CIP-261,177,360420,0,0,0,0,,,,,,,data/raw/rosslyn/2026/rosslyn__2026-12-07__2026-12-13__insights-summary.csv
+CIP-331,,CIP-331,101,102325,0,14702.7,0,14.369,,,,,,,data/raw/rosslyn/2026/rosslyn__2026-12-07__2026-12-13__insights-summary.csv
+CIP-411,,CIP-411,112,238666,9167,29192.1,3.699,11.779,,,,,,,data/raw/rosslyn/2026/rosslyn__2026-12-07__2026-12-13__insights-summary.csv
+CIP-421,,CIP-421,44,73239,40,3534.7,0.055,4.824,,,,,,,data/raw/rosslyn/2026/rosslyn__2026-12-07__2026-12-13__insights-summary.csv
+CIP-431,,CIP-431,98,109614,1198,1512.5,1.081,1.365,,,,,,,data/raw/rosslyn/2026/rosslyn__2026-12-07__2026-12-13__insights-summary.csv
+(site total),,CIP-231 | CIP-25N | CIP-261 | CIP-331 | CIP-411 | CIP-421 | CIP-431 | Caustic-CIP-25N,763,1480207,10589,92642.7,0.71,6.214,,,,,,,data/raw/rosslyn/2026/rosslyn__2026-12-07__2026-12-13__insights-summary.csv

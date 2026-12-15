@@ -1,0 +1,13 @@
+line,jira_issue_id,devices,washes,time_recorded_s,time_actual_s,time_projected_s,time_actual_pct,time_projected_pct,caustic_source,caustic_used_l,caustic_actual_l,caustic_projected_l,caustic_actual_pct,caustic_projected_pct,raw_file
+Chips-CIP-Header-1,,Chips-CIP-Header-1,7,78187,0,57,0,0.073,,,,,,,data/raw/cartersville/2026/cartersville__2026-12-07__2026-12-13__insights-summary.csv
+Chips-CIP-Header-2,,Chips-CIP-Header-2,14,147835,0,609.2,0,0.412,,,,,,,data/raw/cartersville/2026/cartersville__2026-12-07__2026-12-13__insights-summary.csv
+Chips-CIP-Header-3,,Chips-CIP-Header-3,20,167690,0,830,0,0.495,,,,,,,data/raw/cartersville/2026/cartersville__2026-12-07__2026-12-13__insights-summary.csv
+Chips-CIP-Header-4,,Chips-CIP-Header-4,11,70279,0,1767,0,2.514,,,,,,,data/raw/cartersville/2026/cartersville__2026-12-07__2026-12-13__insights-summary.csv
+Ferm-CIP-Header-1,,Ferm-CIP-Header-1,21,80231,0,239,0,0.298,,,,,,,data/raw/cartersville/2026/cartersville__2026-12-07__2026-12-13__insights-summary.csv
+Ferm-CIP-Header-2,,Ferm-CIP-Header-2,37,166185,360,837.4,0.216,0.503,,,,,,,data/raw/cartersville/2026/cartersville__2026-12-07__2026-12-13__insights-summary.csv
+Ferm-CIP-Header-3,,Ferm-CIP-Header-3,11,37096,0,873.9,0,2.356,,,,,,,data/raw/cartersville/2026/cartersville__2026-12-07__2026-12-13__insights-summary.csv
+Ferm-CIP-Header-4,,Ferm-CIP-Header-4,25,93967,0,111,0,0.118,,,,,,,data/raw/cartersville/2026/cartersville__2026-12-07__2026-12-13__insights-summary.csv
+Ferm-CIP-Header-5,,Ferm-CIP-Header-5,10,44581,0,105.5,0,0.237,,,,,,,data/raw/cartersville/2026/cartersville__2026-12-07__2026-12-13__insights-summary.csv
+Ferm-CIP-Header-6,,Ferm-CIP-Header-6,13,54466,0,305.9,0,0.562,,,,,,,data/raw/cartersville/2026/cartersville__2026-12-07__2026-12-13__insights-summary.csv
+Ferm-CIP-Header-7,,Ferm-CIP-Header-7,4,20270,0,1348.2,0,6.651,,,,,,,data/raw/cartersville/2026/cartersville__2026-12-07__2026-12-13__insights-summary.csv
+(site total),,Caustic-Chips-Dosage | Caustic-Ferm-CIP-H-1 | Chips-CIP-Header-1 | Chips-CIP-Header-2 | Chips-CIP-Header-3 | Chips-CIP-Header-4 | Ferm-CIP-Header-1 | Ferm-CIP-Header-2 | Ferm-CIP-Header-3 | Ferm-CIP-Header-4 | Ferm-CIP-Header-5 | Ferm-CIP-Header-6 | Ferm-CIP-Header-7,209,985932,360,7084.1,0.037,0.718,,,,,,,data/raw/cartersville/2026/cartersville__2026-12-07__2026-12-13__insights-summary.csv
