@@ -1,0 +1,882 @@
+{
+  "schema_version": 1,
+  "catalogue_provenance": "Site routes, line names, device IDs, aliases and caustic field definitions from the original 7-13 December 2026 review. Metadata only; contains no Home savings amounts or percentages.",
+  "time_fields": {
+    "usage_field": "time_second",
+    "actualized_field": "time_savings_second",
+    "projected_field": "time_predicted_savings_second"
+  },
+  "sites": [
+    {
+      "id": "alrode",
+      "name": "Alrode",
+      "zone": "AFR",
+      "insights_home_url": "https://insights.h2okinnovations.com/alrode/precision-cip",
+      "insights_summary_url": "https://insights.h2okinnovations.com/alrode/precision-cip/summary",
+      "link_status": "known_route",
+      "lines": [
+        {
+          "device_id": "10060222000010",
+          "name": "BBT-Filtration-CIP"
+        },
+        {
+          "device_id": "10060222000008",
+          "name": "BBT-Vessel-CIP-1"
+        },
+        {
+          "device_id": "10060222000009",
+          "name": "BBT-Vessel-CIP-2"
+        },
+        {
+          "device_id": "10060222000007",
+          "name": "Cellar-2-CIP"
+        },
+        {
+          "device_id": "10060222000004",
+          "name": "GPA-Cold-FV-CIP-1"
+        },
+        {
+          "device_id": "10060222000005",
+          "name": "GPA-Cold-FV-CIP-2"
+        },
+        {
+          "device_id": "10060222000006",
+          "name": "GPA-Cold-SV-CIP"
+        },
+        {
+          "device_id": "10060222000001",
+          "name": "GPA-Hot-CIP-Line-2"
+        },
+        {
+          "device_id": "10060222000002",
+          "name": "GPA-Hot-CIP-Line-3"
+        },
+        {
+          "device_id": "10060222000003",
+          "name": "GPA-Hot-CIP-Line-4"
+        }
+      ],
+      "aliases": {},
+      "strip_device_suffix_regex": "-(Acid|Caustic)-Dose$",
+      "caustic": null,
+      "caustic_note": "No confirmed caustic field mapping. Candidate CSV caustic columns must not be combined or chosen automatically."
+    },
+    {
+      "id": "chamdor",
+      "name": "Chamdor",
+      "zone": "AFR",
+      "insights_home_url": "https://insights.h2okinnovations.com/chamdor/precision-cip",
+      "insights_summary_url": "https://insights.h2okinnovations.com/chamdor/precision-cip/summary",
+      "link_status": "known_route",
+      "lines": [
+        {
+          "device_id": "10100211015008",
+          "name": "BBT-CIP"
+        },
+        {
+          "device_id": "10100211018007",
+          "name": "BMF"
+        },
+        {
+          "device_id": "10100211016006",
+          "name": "FV-new-cellar-cip"
+        },
+        {
+          "device_id": "10100211015001",
+          "name": "wort-cooling-line-1"
+        },
+        {
+          "device_id": "10100211016002",
+          "name": "wort-cooling-line-2"
+        },
+        {
+          "device_id": "10100211018009",
+          "name": "wort-rack-line"
+        },
+        {
+          "device_id": "10100211016003",
+          "name": "yeast-CIP-1"
+        },
+        {
+          "device_id": "10100211016004",
+          "name": "yeast-CIP-2"
+        },
+        {
+          "device_id": "10100211018005",
+          "name": "yeast-line-hot-cip"
+        }
+      ],
+      "aliases": {},
+      "strip_device_suffix_regex": null,
+      "caustic": null,
+      "caustic_note": "No confirmed caustic field mapping. Candidate CSV caustic columns must not be combined or chosen automatically."
+    },
+    {
+      "id": "newlands",
+      "name": "Newlands",
+      "zone": "AFR",
+      "insights_home_url": "https://insights.h2okinnovations.com/newlands/precision-cip",
+      "insights_summary_url": "https://insights.h2okinnovations.com/newlands/precision-cip/summary",
+      "link_status": "known_route",
+      "lines": [
+        {
+          "device_id": "10030448016001",
+          "name": "BBT CIP 2"
+        },
+        {
+          "device_id": "10030448016002",
+          "name": "BBT-CIP-1"
+        },
+        {
+          "device_id": "10030448016004",
+          "name": "BH 1 Wort Line CIP"
+        },
+        {
+          "device_id": "10030448016006",
+          "name": "BH 2 Wort Line CIP"
+        },
+        {
+          "device_id": "10030448016003",
+          "name": "BH CIP 1"
+        },
+        {
+          "device_id": "10030448016005",
+          "name": "BH CIP 2"
+        },
+        {
+          "device_id": "10030448016007",
+          "name": "Filtration Main CIP"
+        },
+        {
+          "device_id": "10030448016008",
+          "name": "Filtration Vessel CIP"
+        },
+        {
+          "device_id": "10030448016009",
+          "name": "FV CIP 2"
+        },
+        {
+          "device_id": "10030448016010",
+          "name": "SV CIP 2"
+        }
+      ],
+      "aliases": {
+        "BH 1 WORT": "BH 1 Wort Line CIP",
+        "BH 2 WORT": "BH 2 Wort Line CIP",
+        "Filtration Main": "Filtration Main CIP",
+        "Filtration Vessel": "Filtration Vessel CIP",
+        "FV-Acid-Dosage": "FV CIP 2",
+        "FV-Caustic-Dosage": "FV CIP 2",
+        "SV-Acid-Dosage": "SV CIP 2"
+      },
+      "strip_device_suffix_regex": null,
+      "caustic": {
+        "usage_field": "caustic_saved_percentage_liter",
+        "actualized_field": "caustic_saved_percentage_savings_liter",
+        "projected_field": null
+      },
+      "caustic_note": "Field mapping recorded during the original review; confirm schema/business metric when configuration changes."
+    },
+    {
+      "id": "polokwane",
+      "name": "Polokwane",
+      "zone": "AFR",
+      "insights_home_url": null,
+      "insights_summary_url": null,
+      "link_status": "not_listed_in_original_account",
+      "lines": [],
+      "aliases": {},
+      "strip_device_suffix_regex": null,
+      "caustic": null,
+      "caustic_note": "No confirmed caustic field mapping. Candidate CSV caustic columns must not be combined or chosen automatically."
+    },
+    {
+      "id": "prospecton",
+      "name": "Prospecton",
+      "zone": "AFR",
+      "insights_home_url": "https://insights.h2okinnovations.com/prospecton/precision-cip",
+      "insights_summary_url": "https://insights.h2okinnovations.com/prospecton/precision-cip/summary",
+      "link_status": "known_route",
+      "lines": [
+        {
+          "device_id": "10080211000001",
+          "name": "CIP0-Brewhouse-4"
+        },
+        {
+          "device_id": "10080211000002",
+          "name": "CIP1A-Brewhouse-2"
+        },
+        {
+          "device_id": "10080211000003",
+          "name": "CIP1B-Wort-Main"
+        },
+        {
+          "device_id": "10080211000006",
+          "name": "CIP4-Filtration"
+        },
+        {
+          "device_id": "10080211000004",
+          "name": "CIP4-FV-Yeast"
+        },
+        {
+          "device_id": "10080211000005",
+          "name": "CIP4-Racking"
+        },
+        {
+          "device_id": "10080211000007",
+          "name": "CIP5-FV"
+        },
+        {
+          "device_id": "10080211000008",
+          "name": "CIP5-SV"
+        },
+        {
+          "device_id": "10080211000009",
+          "name": "CIP7-BBT"
+        }
+      ],
+      "aliases": {},
+      "strip_device_suffix_regex": null,
+      "caustic": null,
+      "caustic_note": "No confirmed caustic field mapping. Candidate CSV caustic columns must not be combined or chosen automatically."
+    },
+    {
+      "id": "rosslyn",
+      "name": "Rosslyn",
+      "zone": "AFR",
+      "insights_home_url": "https://insights.h2okinnovations.com/rosslyn/precision-cip",
+      "insights_summary_url": "https://insights.h2okinnovations.com/rosslyn/precision-cip/summary",
+      "link_status": "known_route",
+      "lines": [
+        {
+          "device_id": "10070222000001",
+          "name": "cip-1"
+        },
+        {
+          "device_id": "10070222000003",
+          "name": "cip-231"
+        },
+        {
+          "device_id": "10070222000004",
+          "name": "cip-25N"
+        },
+        {
+          "device_id": "10070222000002",
+          "name": "cip-261"
+        },
+        {
+          "device_id": "10070222000005",
+          "name": "cip-331"
+        },
+        {
+          "device_id": "10070222000006",
+          "name": "cip-411"
+        },
+        {
+          "device_id": "10070222000007",
+          "name": "cip-421"
+        },
+        {
+          "device_id": "10070222000008",
+          "name": "cip-431"
+        },
+        {
+          "device_id": "10070222000009",
+          "name": "cip-7-ww2"
+        },
+        {
+          "device_id": "10070222000010",
+          "name": "cip-9-wc3"
+        },
+        {
+          "device_id": "10070000000011",
+          "name": "Filter-3"
+        }
+      ],
+      "aliases": {
+        "Caustic-CIP-25N": "cip-25N"
+      },
+      "strip_device_suffix_regex": null,
+      "caustic": null,
+      "caustic_note": "No confirmed caustic field mapping. Candidate CSV caustic columns must not be combined or chosen automatically."
+    },
+    {
+      "id": "foshan",
+      "name": "Foshan",
+      "zone": "APAC",
+      "insights_home_url": null,
+      "insights_summary_url": null,
+      "link_status": "not_listed_in_original_account",
+      "lines": [],
+      "aliases": {},
+      "strip_device_suffix_regex": null,
+      "caustic": null,
+      "caustic_note": "No confirmed caustic field mapping. Candidate CSV caustic columns must not be combined or chosen automatically."
+    },
+    {
+      "id": "hyderabad",
+      "name": "Hyderabad",
+      "zone": "APAC",
+      "insights_home_url": "https://insights.h2okinnovations.com/hyderabad/precision-cip",
+      "insights_summary_url": "https://insights.h2okinnovations.com/hyderabad/precision-cip/summary",
+      "link_status": "known_route",
+      "lines": [
+        {
+          "device_id": "10070245016003",
+          "name": "Brewhouse CIP"
+        },
+        {
+          "device_id": "10070245016005",
+          "name": "Cold CIP Line"
+        },
+        {
+          "device_id": "10070245016001",
+          "name": "Filtration CIP"
+        },
+        {
+          "device_id": "10070245016004",
+          "name": "Hot CIP Line"
+        },
+        {
+          "device_id": "10070245016002",
+          "name": "Keg CIP"
+        }
+      ],
+      "aliases": {},
+      "strip_device_suffix_regex": null,
+      "caustic": null,
+      "caustic_note": "No confirmed caustic field mapping. Candidate CSV caustic columns must not be combined or chosen automatically."
+    },
+    {
+      "id": "mysore",
+      "name": "Mysore",
+      "zone": "APAC",
+      "insights_home_url": "https://insights.h2okinnovations.com/mysore/precision-cip",
+      "insights_summary_url": "https://insights.h2okinnovations.com/mysore/precision-cip/summary",
+      "link_status": "known_route",
+      "lines": [],
+      "aliases": {},
+      "strip_device_suffix_regex": null,
+      "caustic": null,
+      "caustic_note": "No confirmed caustic field mapping. Candidate CSV caustic columns must not be combined or chosen automatically."
+    },
+    {
+      "id": "putian",
+      "name": "Putian",
+      "zone": "APAC",
+      "insights_home_url": null,
+      "insights_summary_url": null,
+      "link_status": "not_listed_in_original_account",
+      "lines": [],
+      "aliases": {},
+      "strip_device_suffix_regex": null,
+      "caustic": null,
+      "caustic_note": "No confirmed caustic field mapping. Candidate CSV caustic columns must not be combined or chosen automatically."
+    },
+    {
+      "id": "leuven",
+      "name": "Leuven",
+      "zone": "EUR",
+      "insights_home_url": "https://insights.h2okinnovations.com/leuven/precision-cip",
+      "insights_summary_url": "https://insights.h2okinnovations.com/leuven/precision-cip/summary",
+      "link_status": "known_route",
+      "lines": [
+        {
+          "device_id": "10010188053004",
+          "name": "anaerobic-reactor"
+        },
+        {
+          "device_id": "10010242016001",
+          "name": "CIP"
+        },
+        {
+          "device_id": "10010188053003",
+          "name": "effluent"
+        },
+        {
+          "device_id": "10010242016002",
+          "name": "Filtration"
+        }
+      ],
+      "aliases": {
+        "CIP-A": "CIP",
+        "Acid-Dosage": "CIP"
+      },
+      "strip_device_suffix_regex": null,
+      "caustic": null,
+      "caustic_note": "No confirmed caustic field mapping. Candidate CSV caustic columns must not be combined or chosen automatically."
+    },
+    {
+      "id": "munich",
+      "name": "Munich",
+      "zone": "EUR",
+      "insights_home_url": "https://insights.h2okinnovations.com/Munich/precision-cip",
+      "insights_summary_url": "https://insights.h2okinnovations.com/Munich/precision-cip/summary",
+      "link_status": "known_route",
+      "lines": [
+        {
+          "device_id": "10050222057001",
+          "name": "Cold block CIP Switchboards 1"
+        },
+        {
+          "device_id": "10050222057002",
+          "name": "Cold block CIP Switchboards 2"
+        },
+        {
+          "device_id": "10050222057006",
+          "name": "cold-block-cip-3"
+        },
+        {
+          "device_id": "10050222058003",
+          "name": "filtration-cip-1"
+        },
+        {
+          "device_id": "10050222058004",
+          "name": "filtration-cip-2"
+        },
+        {
+          "device_id": "10050222058007",
+          "name": "filtration-production"
+        },
+        {
+          "device_id": "10050222058005",
+          "name": "wort-line-cip"
+        }
+      ],
+      "aliases": {
+        "Cold-Block-CIP-Switchboards-3": "cold-block-cip-3",
+        "Filtration": "filtration-production"
+      },
+      "strip_device_suffix_regex": null,
+      "caustic": {
+        "usage_field": "caustic_saved_percentage_liter",
+        "actualized_field": "caustic_saved_percentage_savings_liter",
+        "projected_field": null
+      },
+      "caustic_note": "Field mapping recorded during the original review; confirm schema/business metric when configuration changes."
+    },
+    {
+      "id": "apan",
+      "name": "Apan",
+      "zone": "MAZ",
+      "insights_home_url": "https://insights.h2okinnovations.com/apan/precision-cip",
+      "insights_summary_url": "https://insights.h2okinnovations.com/apan/precision-cip/summary",
+      "link_status": "known_route",
+      "lines": [
+        {
+          "device_id": "10050245016009",
+          "name": "BBT - Spare"
+        },
+        {
+          "device_id": "10050245016003",
+          "name": "Brewhouse 1"
+        },
+        {
+          "device_id": "10050245016010",
+          "name": "Brewhouse2"
+        },
+        {
+          "device_id": "10050245016002",
+          "name": "Fermentation1"
+        },
+        {
+          "device_id": "10050245016008",
+          "name": "Fermentation2"
+        },
+        {
+          "device_id": "10050245016004",
+          "name": "Filtration"
+        },
+        {
+          "device_id": "10050245016001",
+          "name": "Yeast1"
+        },
+        {
+          "device_id": "10050245016005",
+          "name": "Yeast2"
+        },
+        {
+          "device_id": "10050245016006",
+          "name": "Yeast3"
+        },
+        {
+          "device_id": "10050245016007",
+          "name": "Yeast4"
+        }
+      ],
+      "aliases": {
+        "Caustic-Dosage": "Yeast1"
+      },
+      "strip_device_suffix_regex": null,
+      "caustic": null,
+      "caustic_note": "No confirmed caustic field mapping. Candidate CSV caustic columns must not be combined or chosen automatically."
+    },
+    {
+      "id": "tuxtepec",
+      "name": "Tuxtepec",
+      "zone": "MAZ",
+      "insights_home_url": "https://insights.h2okinnovations.com/tuxtepec/precision-cip",
+      "insights_summary_url": "https://insights.h2okinnovations.com/tuxtepec/precision-cip/summary",
+      "link_status": "known_route",
+      "lines": [],
+      "aliases": {},
+      "strip_device_suffix_regex": null,
+      "caustic": null,
+      "caustic_note": "No confirmed caustic field mapping. Candidate CSV caustic columns must not be combined or chosen automatically."
+    },
+    {
+      "id": "zacatecas",
+      "name": "Zacatecas",
+      "zone": "MAZ",
+      "insights_home_url": "https://insights.h2okinnovations.com/zacatecas/precision-cip",
+      "insights_summary_url": "https://insights.h2okinnovations.com/zacatecas/precision-cip/summary",
+      "link_status": "known_route",
+      "lines": [],
+      "aliases": {},
+      "strip_device_suffix_regex": null,
+      "caustic": null,
+      "caustic_note": "No confirmed caustic field mapping. Candidate CSV caustic columns must not be combined or chosen automatically."
+    },
+    {
+      "id": "baldwinsville",
+      "name": "Baldwinsville",
+      "zone": "NAZ",
+      "insights_home_url": "https://insights.h2okinnovations.com/baldwinsville/precision-cip",
+      "insights_summary_url": "https://insights.h2okinnovations.com/baldwinsville/precision-cip/summary",
+      "link_status": "known_route",
+      "lines": [
+        {
+          "device_id": "10160000000010",
+          "name": "cip-1-system-1"
+        },
+        {
+          "device_id": "10160000000011",
+          "name": "cip-1-system-2"
+        },
+        {
+          "device_id": "10160000000012",
+          "name": "cip-1-system-4"
+        },
+        {
+          "device_id": "10160000000001",
+          "name": "cip-16-system-2"
+        },
+        {
+          "device_id": "10160000000002",
+          "name": "cip-16-system-3"
+        },
+        {
+          "device_id": "10160000000003",
+          "name": "cip-17-system-1"
+        },
+        {
+          "device_id": "10160000000004",
+          "name": "cip-17-system-2"
+        },
+        {
+          "device_id": "10160000000009",
+          "name": "cip-20-system-3"
+        }
+      ],
+      "aliases": {},
+      "strip_device_suffix_regex": null,
+      "caustic": null,
+      "caustic_note": "No confirmed caustic field mapping. Candidate CSV caustic columns must not be combined or chosen automatically."
+    },
+    {
+      "id": "cartersville",
+      "name": "Cartersville",
+      "zone": "NAZ",
+      "insights_home_url": "https://insights.h2okinnovations.com/cartersville/precision-cip",
+      "insights_summary_url": "https://insights.h2okinnovations.com/cartersville/precision-cip/summary",
+      "link_status": "known_route",
+      "lines": [
+        {
+          "device_id": "10110222000008",
+          "name": "Chips-CIP-Header-1"
+        },
+        {
+          "device_id": "10110222000009",
+          "name": "Chips-CIP-Header-2"
+        },
+        {
+          "device_id": "10110222000010",
+          "name": "Chips-CIP-Header-3"
+        },
+        {
+          "device_id": "10110222000011",
+          "name": "Chips-CIP-Header-4"
+        },
+        {
+          "device_id": "10110222000001",
+          "name": "Ferm-CIP-Header-1"
+        },
+        {
+          "device_id": "10110222000002",
+          "name": "Ferm-CIP-Header-2"
+        },
+        {
+          "device_id": "10110222000003",
+          "name": "Ferm-CIP-Header-3"
+        },
+        {
+          "device_id": "10110222000004",
+          "name": "Ferm-CIP-Header-4"
+        },
+        {
+          "device_id": "10110222000005",
+          "name": "Ferm-CIP-Header-5"
+        },
+        {
+          "device_id": "10110222000006",
+          "name": "Ferm-CIP-Header-6"
+        },
+        {
+          "device_id": "10110222000007",
+          "name": "Ferm-CIP-Header-7"
+        }
+      ],
+      "aliases": {
+        "Caustic-Chips-Dosage": "Chips-CIP-Header-1",
+        "Caustic-Ferm-CIP-H-1": "Ferm-CIP-Header-1"
+      },
+      "strip_device_suffix_regex": null,
+      "caustic": null,
+      "caustic_note": "No confirmed caustic field mapping. Candidate CSV caustic columns must not be combined or chosen automatically."
+    },
+    {
+      "id": "columbus",
+      "name": "Columbus",
+      "zone": "NAZ",
+      "insights_home_url": null,
+      "insights_summary_url": null,
+      "link_status": "not_listed_in_original_account",
+      "lines": [],
+      "aliases": {},
+      "strip_device_suffix_regex": null,
+      "caustic": null,
+      "caustic_note": "No confirmed caustic field mapping. Candidate CSV caustic columns must not be combined or chosen automatically."
+    },
+    {
+      "id": "los-angeles",
+      "name": "Los Angeles",
+      "zone": "NAZ",
+      "insights_home_url": "https://insights.h2okinnovations.com/los-angeles/precision-cip",
+      "insights_summary_url": "https://insights.h2okinnovations.com/los-angeles/precision-cip/summary",
+      "link_status": "known_route",
+      "lines": [
+        {
+          "device_id": "10140222000001",
+          "name": "BH2-Pump-5"
+        },
+        {
+          "device_id": "10140222000002",
+          "name": "SH4-CIP-Pump-1"
+        },
+        {
+          "device_id": "10140222000003",
+          "name": "SH4-CIP-Pump-2"
+        },
+        {
+          "device_id": "10140222000004",
+          "name": "SH4-CIP-Pump-3"
+        },
+        {
+          "device_id": "10140222000005",
+          "name": "SH4-CIP-Pump-4"
+        },
+        {
+          "device_id": "10140222000006",
+          "name": "SH44-CIP-Pump-1"
+        },
+        {
+          "device_id": "10140222000007",
+          "name": "SH44-CIP-Pump-2"
+        },
+        {
+          "device_id": "10140222000008",
+          "name": "SH44-CIP-Pump-3"
+        }
+      ],
+      "aliases": {
+        "Caustic-Makeup-BH": "BH2-Pump-5",
+        "Caustic-Makeup-Ferm": "SH4-CIP-Pump-1"
+      },
+      "strip_device_suffix_regex": null,
+      "caustic": {
+        "usage_field": "caustic_volume_usage_liter",
+        "actualized_field": "caustic_volume_usage_savings_liter",
+        "projected_field": "caustic_volume_usage_predicted_savings_liter"
+      },
+      "caustic_note": "Field mapping recorded during the original review; confirm schema/business metric when configuration changes."
+    },
+    {
+      "id": "st-louis",
+      "name": "St. Louis",
+      "zone": "NAZ",
+      "insights_home_url": "https://insights.h2okinnovations.com/St-Louis/precision-cip",
+      "insights_summary_url": "https://insights.h2okinnovations.com/St-Louis/precision-cip/summary",
+      "link_status": "known_route",
+      "lines": [
+        {
+          "device_id": "10040245016001",
+          "name": "SH17-SYS1"
+        },
+        {
+          "device_id": "10040245016002",
+          "name": "SH17-SYS2"
+        },
+        {
+          "device_id": "10040245016003",
+          "name": "SH17-SYS3"
+        },
+        {
+          "device_id": "10040245016004",
+          "name": "SH17-SYS4"
+        },
+        {
+          "device_id": "10160222019005",
+          "name": "Warm-CIP-System-1"
+        },
+        {
+          "device_id": "10160222019006",
+          "name": "Warm-CIP-System-2"
+        },
+        {
+          "device_id": "10160322019007",
+          "name": "Warm-CIP-System-3"
+        },
+        {
+          "device_id": "10160222019008",
+          "name": "Warm-CIP-System-4"
+        }
+      ],
+      "aliases": {
+        "Chem-Dosage": "SH17-SYS1"
+      },
+      "strip_device_suffix_regex": null,
+      "caustic": {
+        "usage_field": "caustic_lost_to_delay_liter",
+        "actualized_field": "caustic_lost_to_delay_savings_liter",
+        "projected_field": "caustic_lost_to_delay_predicted_savings_liter"
+      },
+      "caustic_note": "Field mapping recorded during the original review; confirm schema/business metric when configuration changes."
+    },
+    {
+      "id": "jacarei",
+      "name": "Jacareí",
+      "zone": "SAZ",
+      "insights_home_url": "https://insights.h2okinnovations.com/jacarei/precision-cip",
+      "insights_summary_url": "https://insights.h2okinnovations.com/jacarei/precision-cip/summary",
+      "link_status": "known_route",
+      "lines": [
+        {
+          "device_id": "10060245016002",
+          "name": "BBT"
+        },
+        {
+          "device_id": "10060245016003",
+          "name": "Brewhouse-1"
+        },
+        {
+          "device_id": "10060245016007",
+          "name": "CIP 140-1"
+        },
+        {
+          "device_id": "10060245016008",
+          "name": "CIP 140-2"
+        },
+        {
+          "device_id": "10060245016005",
+          "name": "CIP 178-1"
+        },
+        {
+          "device_id": "10060245016006",
+          "name": "CIP 178-2"
+        },
+        {
+          "device_id": "10060245016010",
+          "name": "CIP Filtration-5"
+        },
+        {
+          "device_id": "10060245016009",
+          "name": "CIP Yeast"
+        },
+        {
+          "device_id": "10060245016001",
+          "name": "Fermat"
+        },
+        {
+          "device_id": "10060366058011",
+          "name": "filler"
+        }
+      ],
+      "aliases": {},
+      "strip_device_suffix_regex": null,
+      "caustic": {
+        "usage_field": "caustic_volume_usage_liter",
+        "actualized_field": "caustic_volume_usage_savings_liter",
+        "projected_field": "caustic_volume_usage_predicted_savings_liter"
+      },
+      "caustic_note": "Field mapping recorded during the original review; confirm schema/business metric when configuration changes."
+    },
+    {
+      "id": "jundiai",
+      "name": "Jundiaí",
+      "zone": "SAZ",
+      "insights_home_url": "https://insights.h2okinnovations.com/jundiai/precision-cip",
+      "insights_summary_url": "https://insights.h2okinnovations.com/jundiai/precision-cip/summary",
+      "link_status": "known_route",
+      "lines": [
+        {
+          "device_id": "10090366058001",
+          "name": "Filler"
+        }
+      ],
+      "aliases": {},
+      "strip_device_suffix_regex": null,
+      "caustic": null,
+      "caustic_note": "No confirmed caustic field mapping. Candidate CSV caustic columns must not be combined or chosen automatically."
+    },
+    {
+      "id": "rio",
+      "name": "Rio",
+      "zone": "SAZ",
+      "insights_home_url": "https://insights.h2okinnovations.com/rio/precision-cip",
+      "insights_summary_url": "https://insights.h2okinnovations.com/rio/precision-cip/summary",
+      "link_status": "known_route",
+      "lines": [
+        {
+          "device_id": "10080245016005",
+          "name": "CIP FERM"
+        },
+        {
+          "device_id": "10080245016006",
+          "name": "CIP Soda Quente"
+        },
+        {
+          "device_id": "10080245016001",
+          "name": "CIP1 F1"
+        },
+        {
+          "device_id": "10080245016002",
+          "name": "CIP1 F2"
+        },
+        {
+          "device_id": "10080245016003",
+          "name": "CIP2 F1"
+        },
+        {
+          "device_id": "10080245016004",
+          "name": "CIP2 F2"
+        }
+      ],
+      "aliases": {
+        "CIP Soda ": "CIP Soda Quente"
+      },
+      "strip_device_suffix_regex": null,
+      "caustic": null,
+      "caustic_note": "No confirmed caustic field mapping. Candidate CSV caustic columns must not be combined or chosen automatically."
+    }
+  ]
+}
