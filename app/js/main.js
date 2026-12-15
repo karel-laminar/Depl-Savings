@@ -40,20 +40,13 @@ app.addEventListener("click", (e) => {
   render();
   if (t.dataset.open && ui.open) document.querySelector(".panel")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 });
-// The checkbox enables the date (a date only goes with a tick).
-app.addEventListener("change", (e) => {
-  if (!e.target.matches("[data-inc-done]")) return;
-  const date = e.target.closest(".inc")?.querySelector("[data-inc-on]");
-  if (date) date.disabled = !e.target.checked;
-});
-
 async function saveInc(key) {
   const box = app.querySelector(`.inc[data-inc-for="${CSS.escape(key)}"]`);
   if (!box) return;
-  const done = box.querySelector("[data-inc-done]").checked, on = box.querySelector("[data-inc-on]").value || null;
+  const done = box.querySelector("[data-inc-done]").checked, from = box.querySelector("[data-inc-from]").value || null;
   ui.saving = { key, phase: "saving" }; render();
   try {
-    const next = await saveIncludeSavings(key, { done, on });
+    const next = await saveIncludeSavings(key, { done, from });
     const task = ui.jira.tasks.find((x) => x.key === key);
     if (task) task.savings = next; // what Jira now holds
     ui.saving = { key, phase: "saved" };

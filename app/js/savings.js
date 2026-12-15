@@ -1,23 +1,34 @@
 // Does a line's saving count in a given week? Decided by one checklist item on the line's Jira Line Task, in the
-// field config.js → SAVINGS_FIELD (the checklist format of shared/lists/checklist.js):
-//   - [ ] Include savings (due 2026-12-20)    planned: not counted yet
-//   - [x] Include savings (done 2026-11-27)   counted from the first Monday on or after 27 Nov 2026
+// field config.js → SAVINGS_FIELD (a Jira task list, the checklist format of shared/lists/checklist.js):
+//   - [x] Include savings (from 2026-12-07)   counted from the week starting on the first Monday on or after 7 Dec
 //   - [x] Include savings                     counted in every week
-// Pure. Nothing else on the Line Task (its status, steps or subtasks) is looked at.
-import { checklistText, parseChecklist, applyChecklistOp } from "../shared/lists/checklist.js";
+//   - [ ] Include savings (from 2027-01-04)   not counted (yet); the start date is kept
+// The date is the day the line starts capturing savings, not the day the item was ticked. An item written before
+// 15 Dec 2026 with "(done …)" reads that date as the start date. Pure. Nothing else on the Line Task is looked at.
+import { checklistText, ITEM_RE, parseChecklistItem } from "../shared/lists/checklist.js";
 import { mondayOf } from "./weeks.js";
 
 export const ITEM_TEXT = "Include savings";
-const norm = (s) => String(s ?? "").trim().toLowerCase();
+const ITEM = /^include savings\s*(?:\(from (\d{4}-\d{2}-\d{2})\))?\s*$/i;
+
+// The item in the field's text: { line, done, from, due } or null. Several such items: the first one counts.
+export function findItem(text) {
+  const lines = checklistText(text).split("\n");
+  for (let line = 0; line < lines.length; line++) {
+    const m = ITEM_RE.exec(lines[line]);
+    if (!m) continue;
+    const it = parseChecklistItem(m[4]), hit = ITEM.exec(it.action);
+    if (hit) return { line, done: m[2] !== " ", from: hit[1] ?? it.doneOn ?? null, due: it.due };
+  }
+  return null;
+}
 
 // The field's value (markdown, HTML or a document, as the connector answers) →
 // { state: "none" | "planned" | "included", from: "YYYY-MM-DD" | null, due: "YYYY-MM-DD" | null }.
-// "none": the field is empty or has no "Include savings" item. Several such items: the first one counts.
 export function includeSavings(fieldValue) {
-  const item = parseChecklist(checklistText(fieldValue)).find((i) => norm(i.action) === norm(ITEM_TEXT));
+  const item = findItem(fieldValue);
   if (!item) return { state: "none", from: null, due: null };
-  if (!item.done) return { state: "planned", from: null, due: item.due };
-  return { state: "included", from: item.doneOn, due: item.due };
+  return { state: item.done ? "included" : "planned", from: item.from, due: item.due };
 }
 
 // The first week (its Monday) that counts: the Monday of the done date when it is a Monday, else the next one.
@@ -36,11 +47,14 @@ export function countsInWeek(info, weekStart) {
   return !first || first <= weekStart;
 }
 
-// The field's text with the item ticked (done on `on`, YYYY-MM-DD, or no date) or unticked; the item is added when
-// the field has none. Only that one line changes: the rest of the field stays as it is (shared/lists/checklist.js).
-export function setIncludeSavings(text, { done, on = null }) {
-  const raw = checklistText(text);
-  const item = parseChecklist(raw).find((i) => norm(i.action) === norm(ITEM_TEXT));
-  if (!item) return applyChecklistOp(raw, { op: "add", item: { action: ITEM_TEXT, doneOn: done ? on || null : null } }).replace(/^- \[ \]/, done ? "- [x]" : "- [ ]");
-  return applyChecklistOp(raw, { op: "toggle", line: item.line, ref: item.ref, done: !!done, on: done ? on || null : null });
+// The field's text with the item ticked or not and its start date (`from`, YYYY-MM-DD, or none): that one line is
+// rewritten, or the item added at the top when the field has none; the rest of the field stays as it is.
+export function setIncludeSavings(text, { done, from = null }) {
+  const raw = checklistText(text), lines = raw === "" ? [] : raw.split("\n");
+  const line = `- [${done ? "x" : " "}] ${ITEM_TEXT}${from ? ` (from ${from})` : ""}`;
+  const item = findItem(raw);
+  if (!item) return [line, ...(raw.trim() ? ["", raw.trim()] : [])].join("\n");
+  const indent = /^\s*/.exec(lines[item.line])[0];
+  lines[item.line] = indent + line;
+  return lines.join("\n");
 }

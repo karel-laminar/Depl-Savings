@@ -116,13 +116,24 @@ test("weeks", () => {
   assert.equal(isoWeek("2027-01-04"), 1);
 });
 
-test("ticking and unticking Include savings changes only its line", async () => {
+test("ticking and unticking Include savings changes only its line, with its start date", async () => {
   const { setIncludeSavings: set } = await import("../app/js/savings.js");
-  assert.equal(set("- [ ] Include savings", { done: true, on: "2026-12-15" }), "- [x] Include savings (done 2026-12-15)");
-  assert.equal(set("- [x] Include savings (done 2026-12-15)", { done: false }), "- [ ] Include savings");
-  assert.equal(set("- [ ] Include savings", { done: true }), "- [x] Include savings", "a tick without a date");
+  assert.equal(set("- [ ] Include savings", { done: true, from: "2026-12-07" }), "- [x] Include savings (from 2026-12-07)");
+  assert.equal(set("- [x] Include savings (from 2026-12-07)", { done: false, from: "2026-12-07" }), "- [ ] Include savings (from 2026-12-07)", "the start date stays");
+  assert.equal(set("- [ ] Include savings", { done: true }), "- [x] Include savings", "no start date: every week");
   assert.equal(set("", { done: false }), "- [ ] Include savings", "added when missing");
-  assert.equal(set(null, { done: true, on: "2026-12-01" }), "- [x] Include savings (done 2026-12-01)");
-  assert.equal(set("Note\n- [ ] include savings (due 2026-12-20)", { done: true, on: "2026-12-01" }),
-    "Note\n- [x] include savings (due 2026-12-20) (done 2026-12-01)", "other lines, case and the due date kept");
+  assert.equal(set("Note", { done: true, from: "2026-12-01" }), "- [x] Include savings (from 2026-12-01)\n\nNote", "added on top");
+  assert.equal(set("Note\n- [x] include savings (done 2026-11-27)", { done: true, from: "2026-12-14" }), "Note\n- [x] Include savings (from 2026-12-14)", "other lines kept");
+});
+
+test("the start date decides the first week", async () => {
+  const { includeSavings: inc, firstCountingWeek: first, countsInWeek: counts } = await import("../app/js/savings.js");
+  const a = inc("- [x] Include savings (from 2026-12-10)");
+  assert.deepEqual(a, { state: "included", from: "2026-12-10", due: null });
+  assert.equal(first(a), "2026-12-14", "mid-week: the next Monday");
+  assert.equal(counts(a, "2026-12-07"), false);
+  assert.equal(counts(a, "2026-12-14"), true);
+  assert.equal(first(inc("- [x] Include savings (from 2026-12-07)")), "2026-12-07", "a Monday: that week");
+  assert.equal(inc("- [ ] Include savings (from 2027-01-04)").state, "planned");
+  assert.equal(inc("- [x] Include savings (done 2026-11-27)").from, "2026-11-27", "an older (done …) date reads as the start");
 });

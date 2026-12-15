@@ -164,7 +164,7 @@ function boxHtml(l, ui) {
 
 function badgeText(l) {
   if (l.state === "later") return `From ${fmtDay(l.first)}`;
-  if (l.state === "planned" && l.info?.due) return `Planned ${fmtDay(l.info.due)}`;
+  if (l.state === "planned" && l.info?.from) return `Planned ${fmtDay(l.info.from)}`;
   return { unchecked: "Not checked", nojira: "No Jira" }[l.state] ?? STATES[l.state].label; // short: the boxes are narrow
 }
 
@@ -194,18 +194,18 @@ ${s.unmatched.length ? `<p class="small muted">${s.name}'s Line Tasks not matche
 </div>`;
 }
 
-// Tick or untick "Include savings" on the Line Task, with the day it was ticked (default today); Save writes it to Jira.
+// Tick or untick "Include savings" on the Line Task, with the date the line starts capturing savings (counted from
+// the week starting on the first Monday on or after it; none: every week). Save writes it to Jira.
 function incEditHtml(l, task, ui) {
-  const on = l.info?.state === "included", d = new Date();
-  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const on = l.info?.state === "included";
   const sv = ui.saving?.key === task.key ? ui.saving : null;
   const msg = !sv ? "" : sv.phase === "saving" ? "Saving…" : sv.phase === "saved" ? "Saved in Jira." : `Not saved: ${sv.error}`;
   return `<div class="inc" data-inc-for="${esc(task.key)}">
   <label class="inc-check"><input type="checkbox" data-inc-done${on ? " checked" : ""}> Include savings</label>
-  <label class="inc-date">ticked on <input type="date" data-inc-on value="${esc(l.info?.from ?? today)}"${on ? "" : " disabled"}></label>
+  <label class="inc-date">from <input type="date" data-inc-from value="${esc(l.info?.from ?? "")}" title="The date the line starts capturing savings: it counts from the week starting on the first Monday on or after it. Empty: every week."></label>
   <button type="button" class="btn primary" data-act="save-inc" data-key="${esc(task.key)}"${sv?.phase === "saving" ? " disabled" : ""}>Save</button>
   ${msg ? `<span class="inc-msg ${sv.phase}">${esc(msg)}</span>` : ""}
-  ${l.state === "notset" ? `<div class="small muted">Not on the Line Task yet: Save adds the item.</div>` : ""}
+  <div class="small muted">Counts from the week starting on the first Monday on or after the date; no date: every week.${l.state === "notset" ? " Not on the Line Task yet: Save adds it." : ""}</div>
 </div>`;
 }
 
@@ -214,9 +214,9 @@ function verdict(l) {
 }
 function reason(l) {
   switch (l.state) {
-    case "counts": return l.info?.from ? `"Include savings" ticked on ${fmtDay(l.info.from)}: counted from the week of ${fmtDay(l.first)}.` : `"Include savings" is ticked, with no date: every week counts.`;
-    case "later": return `"Include savings" ticked on ${fmtDay(l.info.from)}: counted from the week of ${fmtDay(l.first)}.`;
-    case "planned": return `"Include savings" is on the Line Task but not ticked${l.info?.due ? ` (due ${fmtDay(l.info.due)})` : ""}.`;
+    case "counts": return l.info?.from ? `Ticked, from ${fmtDay(l.info.from)}: counted from the week of ${fmtDay(l.first)}.` : `Ticked, with no start date: every week counts.`;
+    case "later": return `Ticked, from ${fmtDay(l.info.from)}: counted from the week of ${fmtDay(l.first)}.`;
+    case "planned": return `"Include savings" is on the Line Task but not ticked${l.info?.from ? ` (start ${fmtDay(l.info.from)})` : ""}.`;
     case "notset": return `The Line Task has no "Include savings" item.`;
     case "unchecked": return `"Include savings" isn't read yet (see the note at the top): counted for now.`;
     default: return "";
@@ -224,5 +224,5 @@ function reason(l) {
 }
 
 function footHtml() {
-  return `<footer class="foot muted small">Figures from scripts/savings.py over the weekly Insights Summary exports in Depl-Savings; lines as in config/sites.json. A line's savings count when its Jira Line Task has "Include savings" ticked; ticked mid-week, it counts from the next Monday.</footer>`;
+  return `<footer class="foot muted small">Figures from scripts/savings.py over the weekly Insights Summary exports in Depl-Savings; lines as in config/sites.json. A line's savings count when its Jira Line Task has "Include savings" ticked, from the week of its start date (a date mid-week: from the next Monday).</footer>`;
 }

@@ -82,14 +82,14 @@ const FAKE = `window.claude = { use: async (cap) => cap !== "mcp" ? null : ({
     await page.waitForSelector(".inc-msg.saved");
     const writes = (await page.evaluate(() => window.__calls)).filter((c) => c.tool === "editJiraIssue");
     assert.equal(writes.length, 1);
-    assert.equal(writes[0].input.fields.customfield_11823, "- [ ] Include savings");
+    assert.equal(writes[0].input.fields.customfield_11823, "- [ ] Include savings (from 2026-12-01)", "unticked, the start date kept");
     assert.equal(writes[0].input.contentFormat, "markdown");
     assert.match(await page.textContent('[data-open="alrode|GPA-Hot-CIP-Line-3"]'), /Planned/);
-    // Tick it again, dated
+    // Tick it again, counting from 7 Dec
     await page.check(".panel [data-inc-done]");
-    await page.fill(".panel [data-inc-on]", "2026-12-07");
+    await page.fill(".panel [data-inc-from]", "2026-12-07");
     await page.click('.panel [data-act="save-inc"]');
-    await page.waitForFunction(() => window.__field === "- [x] Include savings (done 2026-12-07)");
+    await page.waitForFunction(() => window.__field === "- [x] Include savings (from 2026-12-07)");
     assert.match(await page.textContent('[data-open="alrode|GPA-Hot-CIP-Line-3"]'), /Counts/);
     await page.click(".panel .p-close");
     assert.equal(await page.locator(".panel").count(), 0, "× closes the panel");

@@ -51,13 +51,19 @@ site with Line Tasks but no lines says "In Jira with n Line Tasks, no Insights d
 
 One checklist item on the Line Task, in the field `js/config.js → SAVINGS_FIELD` (`js/savings.js`):
 
+The date is the day the line **starts capturing savings** (not the day it was ticked). Weeks run Monday to Sunday,
+so a line counts from the week starting on the first Monday on or after its start date.
+
 | On the Line Task | In the grid | In the totals |
 | --- | --- | --- |
-| `- [x] Include savings (done 2026-11-27)` | Counts from the first Monday on or after that day; before: "From 30 Nov" | from that week |
+| `- [x] Include savings (from 2026-12-10)` | Counts from the week of 14 Dec; before: "From 14 Dec" | from that week |
 | `- [x] Include savings` (no date) | Counts | every week |
-| `- [ ] Include savings (due 2026-12-20)` | Planned 20 Dec | not counted |
+| `- [ ] Include savings (from 2027-01-04)` | Planned 4 Jan (not ticked yet) | not counted |
+| `- [ ] Include savings` | Planned | not counted |
 | no such item | Not included | not counted |
 | no Line Task for the line | No Jira line | not counted |
+
+An item written before 15 Dec 2026 as `(done 2026-11-27)` reads that date as its start date.
 
 ### The field
 
@@ -67,7 +73,7 @@ while planned, `(done …)` once ticked; other lines in the field are ignored. N
 prepend dated remarks to it) and not "Savings Target" (`customfield_11096`, the target percentage). While no Line
 Task holds the item, nothing counts and the page says so.
 
-**In the app:** a line's panel has the item's tick and the day it was ticked (default today); Save reads the field
+**In the app:** a line's panel has the item's tick and its start date ("from"); Save reads the field
 fresh, changes that one line (or adds the item) and writes it back as markdown, as the other apps write their
 checklists. Each grid box shows the line's stage: its Line Task's Jira status.
 

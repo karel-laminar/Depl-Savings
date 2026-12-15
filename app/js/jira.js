@@ -24,12 +24,12 @@ export async function loadLineTasks() {
   }));
 }
 
-// Ticks (done on `on`, YYYY-MM-DD) or unticks the Line Task's "Include savings" item, adding it when missing: the
+// Ticks or unticks the Line Task's "Include savings" item with its start date (`from`), adding it when missing: the
 // field is read fresh, that one line changed (js/savings.js → setIncludeSavings), and written back as markdown, as
 // the other apps write their checklists. → the field's new text.
-export async function saveIncludeSavings(key, { done, on }) {
+export async function saveIncludeSavings(key, { done, from }) {
   const node = firstNode(await call("getJiraIssue", { issueIdOrKey: key, fields: [SAVINGS_FIELD], responseContentFormat: "markdown" }));
-  const next = setIncludeSavings(checklistText(node?.fields?.[SAVINGS_FIELD]), { done, on }).trim();
+  const next = setIncludeSavings(checklistText(node?.fields?.[SAVINGS_FIELD]), { done, from }).trim();
   await call("editJiraIssue", { issueIdOrKey: key, fields: { [SAVINGS_FIELD]: next }, contentFormat: "markdown" });
   return next;
 }
