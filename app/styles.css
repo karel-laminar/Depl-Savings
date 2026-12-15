@@ -83,6 +83,11 @@ code { font-family: var(--font-mono); font-size: 12px; }
 .box.st-counts { border-top-color: var(--accent); } .box.st-later, .box.st-planned { border-top-color: var(--warn); }
 .box.st-notset, .box.st-nojira { background: var(--panel); }
 .box.open { border: 2px solid var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.box.ghost { background: transparent; border-style: dashed; border-top-style: dashed; color: var(--muted); text-decoration: none; justify-content: space-between; }
+.box.ghost .bname { color: var(--muted); }
+.box.ghost .gkey, .box.ghost .gstatus { font-size: 10px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.box.ghost .gkey { color: var(--accent); font-family: var(--font-mono); }
+.lines.ghosts { grid-column: 3; }
 .bname { font-size: 10.5px; line-height: 1.2; font-weight: 600; text-align: center; min-height: 26px; display: flex; align-items: center; justify-content: center; overflow-wrap: anywhere; }
 .spark { display: flex; gap: 1px; align-items: flex-end; height: 12px; }
 .spark i { flex: 1; border-radius: 2px; background: var(--act); min-height: 2px; }

@@ -9,8 +9,7 @@
             "BBT-Vessel-CIP-1"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "BBT-Vessel-CIP-2",
@@ -20,8 +19,7 @@
           "dose": [
             "BBT-Vessel-CIP-2-Acid-Dose"
           ],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Cellar-2-CIP",
@@ -32,8 +30,7 @@
             "Cellar-2-CIP-Acid-Dose",
             "Cellar-2-CIP-Caustic-Dose"
           ],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "GPA-Cold-FV-CIP-1",
@@ -43,8 +40,7 @@
           "dose": [
             "GPA-Cold-FV-CIP-1-Acid-Dose"
           ],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "GPA-Cold-FV-CIP-2",
@@ -55,8 +51,7 @@
             "GPA-Cold-FV-CIP-2-Acid-Dose",
             "GPA-Cold-FV-CIP-2-Caustic-Dose"
           ],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "GPA-Cold-SV-CIP",
@@ -66,8 +61,7 @@
           "dose": [
             "GPA-Cold-SV-CIP-Acid-Dose"
           ],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "GPA-Hot-CIP-Line-2",
@@ -77,8 +71,7 @@
           "dose": [
             "GPA-Hot-CIP-Line-2-Caustic-Dose"
           ],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "GPA-Hot-CIP-Line-3",
@@ -88,8 +81,7 @@
           "dose": [
             "GPA-Hot-CIP-Line-3-Caustic-Dose"
           ],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "GPA-Hot-CIP-Line-4",
@@ -99,8 +91,7 @@
           "dose": [
             "GPA-Hot-CIP-Line-4-Caustic-Dose"
           ],
-          "jira": null,
-          "review": true
+          "jira": null
         }
       ],
       "site_dose": []
@@ -113,8 +104,7 @@
             "Brewhouse 1"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Brewhouse2",
@@ -122,8 +112,7 @@
             "Brewhouse2"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Fermentation 1",
@@ -131,8 +120,7 @@
             "Fermentation 1"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Fermentation2",
@@ -140,8 +128,7 @@
             "Fermentation2"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Filtration",
@@ -149,8 +136,7 @@
             "Filtration"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": "46087"
         },
         {
           "name": "Yeast1",
@@ -158,8 +144,7 @@
             "Yeast1"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Yeast2",
@@ -167,8 +152,7 @@
             "Yeast2"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Yeast3",
@@ -176,8 +160,7 @@
             "Yeast3"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Yeast4",
@@ -185,8 +168,7 @@
             "Yeast4"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         }
       ],
       "site_dose": [
@@ -201,8 +183,7 @@
             "Chips-CIP-Header-1"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Chips-CIP-Header-2",
@@ -210,8 +191,7 @@
             "Chips-CIP-Header-2"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Chips-CIP-Header-3",
@@ -219,8 +199,7 @@
             "Chips-CIP-Header-3"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Chips-CIP-Header-4",
@@ -228,8 +207,7 @@
             "Chips-CIP-Header-4"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Ferm-CIP-Header-1",
@@ -237,8 +215,7 @@
             "Ferm-CIP-Header-1"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Ferm-CIP-Header-2",
@@ -246,8 +223,7 @@
             "Ferm-CIP-Header-2"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Ferm-CIP-Header-3",
@@ -255,8 +231,7 @@
             "Ferm-CIP-Header-3"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Ferm-CIP-Header-4",
@@ -264,8 +239,7 @@
             "Ferm-CIP-Header-4"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Ferm-CIP-Header-5",
@@ -273,8 +247,7 @@
             "Ferm-CIP-Header-5"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Ferm-CIP-Header-6",
@@ -282,8 +255,7 @@
             "Ferm-CIP-Header-6"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Ferm-CIP-Header-7",
@@ -291,8 +263,7 @@
             "Ferm-CIP-Header-7"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         }
       ],
       "site_dose": [
@@ -308,8 +279,7 @@
             "Wort-Cooling-Line-2"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Yeast-CIP-1",
@@ -317,8 +287,7 @@
             "Yeast-CIP-1"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Yeast-Line-Hot-CIP",
@@ -326,8 +295,7 @@
             "Yeast-Line-Hot-CIP"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         }
       ],
       "site_dose": []
@@ -340,8 +308,7 @@
             "Cold CIP Line"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         }
       ],
       "site_dose": []
@@ -354,8 +321,7 @@
             "CIP-A"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         }
       ],
       "site_dose": [
@@ -370,8 +336,7 @@
             "BH2-Pump-5"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "SH4-CIP-Pump-1",
@@ -379,8 +344,7 @@
             "SH4-CIP-Pump-1"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "SH4-CIP-Pump-4",
@@ -388,8 +352,7 @@
             "SH4-CIP-Pump-4"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "SH44-CIP-Pump-1",
@@ -397,8 +360,7 @@
             "SH44-CIP-Pump-1"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "SH44-CIP-Pump-3",
@@ -406,8 +368,7 @@
             "SH44-CIP-Pump-3"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         }
       ],
       "site_dose": [
@@ -423,8 +384,7 @@
             "Cold-Block-CIP-Switchboards-1"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Cold-Block-CIP-Switchboards-2",
@@ -432,8 +392,7 @@
             "Cold-Block-CIP-Switchboards-2"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Cold-Block-CIP-Switchboards-3",
@@ -441,8 +400,7 @@
             "Cold-Block-CIP-Switchboards-3"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Filtration",
@@ -450,8 +408,7 @@
             "Filtration"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": "46338"
         },
         {
           "name": "Filtration-CIP-1",
@@ -459,8 +416,7 @@
             "Filtration-CIP-1"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Filtration-CIP-2",
@@ -468,8 +424,7 @@
             "Filtration-CIP-2"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         }
       ],
       "site_dose": []
@@ -482,8 +437,7 @@
             "BBT CIP 1"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "BBT CIP 2",
@@ -491,8 +445,7 @@
             "BBT CIP 2"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "BH 1 WORT",
@@ -500,8 +453,7 @@
             "BH 1 WORT"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "BH 2 WORT",
@@ -509,8 +461,7 @@
             "BH 2 WORT"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "BH CIP 1",
@@ -518,8 +469,7 @@
             "BH CIP 1"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "BH CIP 2",
@@ -527,8 +477,7 @@
             "BH CIP 2"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Filtration Main",
@@ -536,8 +485,7 @@
             "Filtration Main"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "Filtration Vessel",
@@ -545,8 +493,7 @@
             "Filtration Vessel"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "FV CIP 2",
@@ -557,8 +504,7 @@
             "FV-Acid-Dosage",
             "FV-Caustic-Dosage"
           ],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "SV CIP 2",
@@ -568,8 +514,7 @@
           "dose": [
             "SV-Acid-Dosage"
           ],
-          "jira": null,
-          "review": true
+          "jira": null
         }
       ],
       "site_dose": []
@@ -582,8 +527,7 @@
             "CIP0-Brewhouse-4"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "CIP1A-Brewhouse-2",
@@ -591,8 +535,7 @@
             "CIP1A-Brewhouse-2"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "CIP1B-Wort-Main",
@@ -600,8 +543,7 @@
             "CIP1B-Wort-Main"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "CIP4-FV-Yeast",
@@ -609,8 +551,7 @@
             "CIP4-FV-Yeast"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "CIP4-Racking",
@@ -618,8 +559,7 @@
             "CIP4-Racking"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "CIP5-FV",
@@ -627,8 +567,7 @@
             "CIP5-FV"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "CIP5-SV",
@@ -636,8 +575,7 @@
             "CIP5-SV"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "CIP7-BBT",
@@ -645,8 +583,7 @@
             "CIP7-BBT"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         }
       ],
       "site_dose": []
@@ -659,8 +596,7 @@
             "CIP Ferm"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "CIP Soda",
@@ -668,8 +604,7 @@
             "CIP Soda"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": "46308"
         },
         {
           "name": "CIP1-F1",
@@ -677,8 +612,7 @@
             "CIP1-F1"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "CIP1-F2",
@@ -686,8 +620,7 @@
             "CIP1-F2"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "CIP2-F1",
@@ -695,8 +628,7 @@
             "CIP2-F1"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "CIP2-F2",
@@ -704,8 +636,7 @@
             "CIP2-F2"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         }
       ],
       "site_dose": []
@@ -720,8 +651,7 @@
           "dose": [
             "Caustic-CIP-25N"
           ],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "CIP-231",
@@ -729,8 +659,7 @@
             "CIP-231"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "CIP-261",
@@ -738,8 +667,7 @@
             "CIP-261"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "CIP-331",
@@ -747,8 +675,7 @@
             "CIP-331"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "CIP-411",
@@ -756,8 +683,7 @@
             "CIP-411"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "CIP-421",
@@ -765,8 +691,7 @@
             "CIP-421"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "CIP-431",
@@ -774,8 +699,7 @@
             "CIP-431"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         }
       ],
       "site_dose": []
@@ -788,8 +712,7 @@
             "SH17-SYS1"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "SH17-SYS2",
@@ -797,8 +720,7 @@
             "SH17-SYS2"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "SH17-SYS3",
@@ -806,8 +728,7 @@
             "SH17-SYS3"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         },
         {
           "name": "SH17-SYS4",
@@ -815,8 +736,7 @@
             "SH17-SYS4"
           ],
           "dose": [],
-          "jira": null,
-          "review": true
+          "jira": null
         }
       ],
       "site_dose": [

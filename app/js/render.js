@@ -26,7 +26,7 @@ function headerHtml(vm, ui) {
   const j = ui.jira;
   const jiraTxt = j.phase === "ready" ? `Jira read ${j.at}` : j.phase === "loading" ? "Reading Jira…" : j.phase === "error" ? "Jira not read" : "Jira not connected";
   return `<header class="top">
-  <h1>ABI savings</h1>
+  <h1>ABI Savings Audit</h1>
   <nav class="weeks" aria-label="Week">${weeks}</nav>
   <span class="period" title="Monday through Sunday">${esc(fmtRange(vm.weekInfo))}</span>
   <div class="tools"><span class="jira-state ${j.phase}">${esc(jiraTxt)}</span><button type="button" class="btn" data-act="refresh"${j.phase === "loading" ? " disabled" : ""}>Refresh</button>${themeSwitch()}</div>
@@ -35,7 +35,10 @@ function headerHtml(vm, ui) {
 
 function bannerHtml(vm, ui) {
   const j = ui.jira;
-  if (vm.checked) return "";
+  if (vm.checked) {
+    if (vm.withItem > 0) return "";
+    return `<div class="banner" role="status">No Line Task has the "Include savings" item in its Savings Audit field yet, so no line's savings count. Add <code>- [ ] Include savings</code> (planned) or <code>- [x] Include savings (done YYYY-MM-DD)</code> to a Line Task's Savings Audit.</div>`;
+  }
   let msg;
   if (j.phase === "error") msg = `Jira couldn't be read: ${esc(j.error)} Every line is counted until it can.`;
   else if (j.phase === "ready" && !SAVINGS_FIELD) msg = `The "Include savings" field isn't set up yet (<code>app/js/config.js → SAVINGS_FIELD</code>), so every line is counted. Jira keys and statuses are shown.`;
@@ -83,10 +86,20 @@ function gridHtml(vm, ui) {
     return `<div class="zone"><div class="zone-name"><span>${esc(z.zone)}</span></div><div class="zone-sites">${sites}</div></div>`;
   }).join("");
   // Every site's lines sit on one row, in as many equal columns as the longest site has lines.
-  const cols = Math.max(1, ...vm.zones.flatMap((z) => z.sites.map((s) => s.lines.length)));
+  const cols = Math.max(1, ...vm.zones.flatMap((z) => z.sites.map((s) => s.lines.length + s.unmatched.length)));
   return `<div class="grid" role="region" aria-label="Sites and lines" style="--cols:${cols}">
 <div class="grid-head"><span>Zone</span><span>Site · Insights</span><span>Site total<br><b class="act">A</b> <b class="prj">P</b></span><span>Lines · actualized and projected, time (T) and caustic (C)</span></div>
 ${zones}</div>`;
+}
+
+// A Line Task with no Insights line: its name, key and status, linking to Jira.
+function ghostHtml(t) {
+  const name = t.summary.replace(/\s*-\s*AB\s*Inbev.*$/i, "");
+  return `<a class="box ghost" href="${JIRA_BROWSE}${esc(t.key)}" target="_blank" rel="noopener" title="${esc(t.key)} · ${esc(t.status)}: no line in the Insights exports">
+  <span class="bname">${esc(name)}</span>
+  <span class="gkey">${esc(t.key)}</span><span class="gstatus">${esc(t.status)}</span>
+  <span class="badge st-nojira">Not in Insights</span>
+</a>`;
 }
 
 function siteHtml(s, vm, ui) {
@@ -95,11 +108,15 @@ function siteHtml(s, vm, ui) {
   const sub = st === "downloaded" ? `${s.withSavings}/${s.lines.length} lines with savings` : st === "empty_export" ? "Empty export: no washes" : st === "not_exported" ? "Not exported" : "No export this week";
   const head = `<div class="site-name">${link}<span class="muted small">${esc(sub)}</span></div>
 <div class="tbox">${pair("T", tot?.time)}${pair("C", tot?.caustic)}</div>`;
+  // The site's Line Tasks that no Insights line matched (Jira read only): shown after the lines, as "not in Insights".
+  const ghosts = ui.filter === "all" || ui.filter === "not" ? s.unmatched.map(ghostHtml).join("") : "";
   if (st !== "downloaded") {
-    return `<div class="site">${head}<div class="site-note">${esc(reasonText(s.wk.reason) ?? (st === "empty_export" ? "The export has headers and no washes." : "No export for this week."))}</div></div>`;
+    const inJira = s.unmatched.length ? `In Jira with ${s.unmatched.length} Line Task${s.unmatched.length > 1 ? "s" : ""}, no Insights data yet. ` : "";
+    const why = reasonText(s.wk.reason) ?? (st === "empty_export" ? "The export has headers and no washes." : "No export for this week.");
+    return `<div class="site">${head}<div class="site-note">${esc(inJira + why)}</div>${ghosts ? `<div class="lines ghosts">${ghosts}</div>` : ""}</div>`;
   }
   const lines = s.lines.filter((l) => show(l, ui.filter));
-  const boxes = lines.map((l) => boxHtml(l, ui)).join("") || `<div class="site-note">No line matches the filter.</div>`;
+  const boxes = lines.map((l) => boxHtml(l, ui)).join("") + ghosts || `<div class="site-note">No line matches the filter.</div>`;
   const open = s.lines.find((l) => key(l) === ui.open);
   return `<div class="site">${head}<div class="lines">${boxes}</div>${open ? panelHtml(open, s, vm) : ""}</div>`;
 }

@@ -22,8 +22,10 @@ const FAKE = `window.claude = { use: async (cap) => cap !== "mcp" ? null : ({
     if (tool !== "searchJiraIssuesUsingJql") throw { code: "tool_error", message: "unexpected tool " + tool };
     window.__calls = (window.__calls ?? []).concat([{ tool, input }]);
     return { payload: { data: { isLast: true, issues: [
-      { id: "900001", key: "DE-90001", fields: { summary: "GPA Hot CIP Line 3 - AB Inbev Alrode", status: { name: "Operational", statusCategory: { key: "done" } } } },
+      { id: "900001", key: "DE-90001", fields: { summary: "GPA Hot CIP Line 3 - AB Inbev Alrode", status: { name: "Operational", statusCategory: { key: "done" } },
+        customFields: { "Savings Audit": { id: "customfield_11823", value: "- [x] Include savings (done 2026-12-01)" } } } },
       { id: "900002", key: "DE-90002", fields: { summary: "Some other line - AB Inbev Alrode", status: { name: "Installation", statusCategory: { key: "indeterminate" } } } },
+      { id: "900003", key: "DE-90003", fields: { summary: "Brewhouse - AB Inbev Mysore", status: { name: "Validation", statusCategory: { key: "indeterminate" } } } },
     ] } } };
   },
 }) };`;
@@ -40,12 +42,17 @@ const FAKE = `window.claude = { use: async (cap) => cap !== "mcp" ? null : ({
   try {
     await page.goto(url);
     await page.waitForSelector(".jira-state.ready");
-    assert.match(await page.textContent(".top h1"), /ABI savings/);
+    assert.match(await page.textContent(".top h1"), /ABI Savings Audit/);
     assert.equal(await page.locator(".site").count(), 23, "every site in the manifest");
-    assert.match(await page.textContent(".banner"), /Include savings" field isn't set up/);
+    assert.equal(await page.locator(".banner").count(), 0, "a Line Task holds the item: no banner");
     const calls = await page.evaluate(() => window.__calls);
     assert.equal(calls.length, 1);
     assert.match(calls[0].input.jql, /issuetype = 11386/);
+    assert.ok(calls[0].input.fields.includes("customfield_11823"), "reads Savings Audit");
+    assert.match(await page.textContent('[data-open="alrode|GPA-Hot-CIP-Line-3"]'), /Counts/);
+    assert.match(await page.textContent('[data-open="alrode|GPA-Hot-CIP-Line-2"]'), /No Jira/, "no Line Task for this line in the fake");
+    assert.match(await page.textContent('a.ghost[href$="DE-90002"]'), /Not in Insights/, "a Line Task without an Insights line");
+    assert.match(await page.locator(".site", { hasText: "Mysore" }).textContent(), /In Jira with 1 Line Task, no Insights data yet/);
     if (OUT) await page.screenshot({ path: path.join(OUT, "grid.png") });
     // Every site's lines on one row, nothing cut off sideways, at a wide and a narrower window.
     for (const width of [1440, 1100]) {

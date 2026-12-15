@@ -70,6 +70,8 @@ export function viewModel(DATA, week, jira, { field = SAVINGS_FIELD } = {}) {
       caustic: { usedL: tot.cUsed, actualL: tot.cA, projectedL: tot.cP, notCountedL: tot.cNot, actualPct: pct(tot.cA, tot.cUsed), projectedPct: pct(tot.cP, tot.cUsed) },
     },
     checked: jiraChecks(jira, field),
+    // Lines whose Line Task holds the "Include savings" item (ticked or not).
+    withItem: zones.flatMap((z) => z.sites.flatMap((x) => x.lines)).filter((l) => l.info && l.info.state !== "none").length,
     jiraRead: jira?.phase === "ready",
   };
 }

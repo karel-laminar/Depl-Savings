@@ -1,6 +1,6 @@
 line,jira_issue_id,devices,washes,time_recorded_s,time_actual_s,time_projected_s,time_actual_pct,time_projected_pct,caustic_source,caustic_used_l,caustic_actual_l,caustic_projected_l,caustic_actual_pct,caustic_projected_pct,raw_file
 CIP Ferm,,CIP Ferm,20,342958,113,54503.3,0.033,15.887,,,,,,,data/raw/rio/2026/rio__2026-12-07__2026-12-13__insights-summary.csv
-CIP Soda,,CIP Soda,18,217483,0,42549.8,0,19.565,,,,,,,data/raw/rio/2026/rio__2026-12-07__2026-12-13__insights-summary.csv
+CIP Soda,46308,CIP Soda,18,217483,0,42549.8,0,19.565,,,,,,,data/raw/rio/2026/rio__2026-12-07__2026-12-13__insights-summary.csv
 CIP1-F1,,CIP1-F1,19,274727,7700,4929.3,2.726,1.745,,,,,,,data/raw/rio/2026/rio__2026-12-07__2026-12-13__insights-summary.csv
 CIP1-F2,,CIP1-F2,24,310976,3170,6013.7,1.009,1.914,,,,,,,data/raw/rio/2026/rio__2026-12-07__2026-12-13__insights-summary.csv
 CIP2-F1,,CIP2-F1,20,308713,809,5159.2,0.261,1.667,,,,,,,data/raw/rio/2026/rio__2026-12-07__2026-12-13__insights-summary.csv

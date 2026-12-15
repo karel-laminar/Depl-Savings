@@ -1,4 +1,4 @@
-# ABI savings grid
+# ABI Savings Audit
 
 A page over the weekly Insights Summary exports in this repository: every AB InBev site and line, with actualized and
 projected time and caustic savings, week over week. Click a line to fold open its weeks and its Jira Line Task. A
@@ -47,7 +47,11 @@ Insights reports devices, not lines. The mapping says which devices make up each
 - Reviewing it: `node tools/review-mapping.mjs tasks.json` prints every site's lines with the Line Task each found
   and how, and the leftovers on both sides; `--pins` prints the ids to pin. `tasks.json` is the page's Jira search
   (`[{id, key, summary, status}]`), read-only and not committed.
-- `review: true`: added by `tools/seed-mapping.mjs` by a naming rule; remove it once checked.
+- `review: true`: added by `tools/seed-mapping.mjs` by a naming rule; remove it once checked. (All lines were
+  checked on 15 Dec 2026.)
+
+A site's Line Tasks that no Insights line matched show after its lines as dashed "Not in Insights" boxes linking to
+Jira; a site with Line Tasks but no export says "In Jira with n Line Tasks, no Insights data yet".
 
 A new device in an export: `node tools/seed-mapping.mjs` adds it (marked `review`), then check it by hand. The build
 warns about devices that aren't mapped; they count in the site total only.
@@ -66,17 +70,11 @@ One checklist item on the Line Task, in the field `js/config.js → SAVINGS_FIEL
 
 ### The field
 
-A Jira admin creates it once (Settings → Issues → Custom fields), as the step checklists are made:
-
-- **Name:** `Savings Checklist`. **Type:** Paragraph (multi-line text), the same as Installation Checklist
-  (`customfield_11777`), so Jira shows the item as a real checkbox.
-- **Context:** project DE, issue type Line Task (`11386`); on the Line Task create, edit and view screens.
-- **Value:** one line, in the shared checklist format (`shared/lists/checklist.js`), only the item above. The dates
-  are ISO days: `(due …)` while planned, `(done …)` once ticked. Other lines in the field are ignored.
-- Then put its id (`customfield_…`) in `js/config.js → SAVINGS_FIELD`, run the tests and republish.
-
-Not the description (other apps prepend dated remarks to it) and not "Savings Target" (`customfield_11096`, which
-holds the target percentage).
+**Savings Audit** (`customfield_11823`, a Paragraph field on the Line Task), set in `js/config.js → SAVINGS_FIELD`.
+It holds the one item above in the shared checklist format (`shared/lists/checklist.js`): ISO days, `(due …)`
+while planned, `(done …)` once ticked; other lines in the field are ignored. Not the description (other apps
+prepend dated remarks to it) and not "Savings Target" (`customfield_11096`, the target percentage). While no Line
+Task holds the item, nothing counts and the page says so.
 
 Until `SAVINGS_FIELD` is set, or when Jira can't be read, every line is counted and the page says so. Nothing else
 on the Line Task (status, steps) is looked at.
