@@ -1,6 +1,6 @@
 // What the page shows, from the built data (data.js), the chosen week and what Jira answered (pure).
 import { includeSavings, countsInWeek, firstCountingWeek } from "./savings.js";
-import { matchSite, unmatchedTasks } from "./match.js";
+import { matchSite, ambiguous, unmatchedTasks } from "./match.js";
 import { SAVINGS_FIELD, TREND_WEEKS } from "./config.js";
 
 // A line's state in a week, for its badge and whether its savings count in the totals:
@@ -41,7 +41,7 @@ export function viewModel(DATA, week, jira, { field = SAVINGS_FIELD } = {}) {
   const zones = [];
   for (const site of DATA.sites) {
     const wk = site.weeks[week] ?? { status: "not_in_week" };
-    const matched = matchSite(site, tasks);
+    const matched = matchSite(site, tasks), ties = tasks.length ? ambiguous(site, tasks) : new Map();
     const lines = site.lines.map((l) => {
       const match = matched.get(l.name) ?? null;
       const st = lineState(l, week, jira, match, field);
@@ -50,7 +50,7 @@ export function viewModel(DATA, week, jira, { field = SAVINGS_FIELD } = {}) {
       if (row?.time) { if (counted) { tot.tA += row.time.actualS; tot.tP += row.time.projectedS; } else { tot.tNot += row.time.actualS; if (row.time.actualS > 0) tot.notLines++; } }
       if (row?.caustic) { if (counted) { tot.cA += row.caustic.actualL; tot.cP += row.caustic.projectedL; } else tot.cNot += row.caustic.actualL; }
       return {
-        site: site.id, name: l.name, devices: l.devices, dose: l.dose, review: l.review, row, match, ...st,
+        site: site.id, name: l.name, devices: l.devices, dose: l.dose, review: l.review, row, match, ties: ties.get(l.name) ?? [], ...st,
         trend: trendWeeks.map((w) => ({ week: w, row: l.weeks[w.start] ?? null, state: lineState(l, w.start, jira, match, field).state })),
       };
     });

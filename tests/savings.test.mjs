@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { includeSavings, countsInWeek, firstCountingWeek } from "../app/js/savings.js";
-import { matchSite, splitSummary, squash } from "../app/js/match.js";
+import { matchSite, ambiguous, splitSummary, squash, words } from "../app/js/match.js";
 import { viewModel } from "../app/js/model.js";
 
 test("the item's states", () => {
@@ -48,6 +48,28 @@ test("Line Task summaries and name matching", () => {
   assert.deepEqual([m.get("CIP-25N").task.key, m.get("CIP-25N").by], ["DE-1", "name"]);
   assert.deepEqual([m.get("CIP-231").task.key, m.get("CIP-231").by], ["DE-9", "id"], "the mapping's id wins over the name");
   assert.equal(m.has("CIP-999"), false);
+});
+
+test("loose and partial matching", () => {
+  assert.deepEqual(words("GPA-Cold-SV-CIP"), ["gpa", "cold", "small", "vessel"]);
+  assert.deepEqual(words("Chips CIP Header #1"), ["chips", "header", "1"]);
+  assert.equal(squash("Jundiaí"), squash("Jundiai"), "accents don't matter");
+  const L = (name) => ({ name, devices: [name] });
+  const T = (id, line, site = "Testville") => ({ id, key: `DE-${id}`, summary: `${line} - AB Inbev ${site}` });
+  const site = { name: "Testville", lines: [L("BBT-Vessel-CIP-1"), L("GPA-Cold-SV-CIP"), L("Cold CIP Line"), L("Yeast1"), L("Filtration"), L("CIP Soda"), L("Tank-1"), L("Tank-2"), L("Wort")] };
+  const tasks = [T(1, "BBT Vessel 1"), T(2, "GPA Cold CIP Station Small Vessel Circuit"), T(3, "Fermentation Cold (Cold CIP)"),
+    T(4, "Yeast CIP 1"), T(5, "Yeast CIP 2"), T(6, "Filtration 1"), T(7, "Soda Quente"), T(8, "Tank 1"), T(9, "Wort Rack"), T(10, "Wort Cooling 1")];
+  const m = matchSite(site, tasks), by = (n) => m.get(n) && [m.get(n).task.key, m.get(n).by];
+  assert.deepEqual(by("BBT-Vessel-CIP-1"), ["DE-1", "loose"]);
+  assert.deepEqual(by("GPA-Cold-SV-CIP"), ["DE-2", "loose"], "SV reads as small vessel");
+  assert.deepEqual(by("Cold CIP Line"), ["DE-3", "loose"], "the parenthesis counts as a name");
+  assert.deepEqual(by("Yeast1"), ["DE-4", "loose"]);
+  assert.deepEqual(by("Filtration"), ["DE-6", "partial"]);
+  assert.deepEqual(by("CIP Soda"), ["DE-7", "partial"]);
+  assert.deepEqual(by("Tank-1"), ["DE-8", "name"]);
+  assert.equal(m.has("Tank-2"), false, "numbers must agree");
+  assert.equal(m.has("Wort"), false, "two partial candidates: no match");
+  assert.deepEqual(ambiguous(site, tasks).get("Wort").map((t) => t.key), ["DE-9", "DE-10"]);
 });
 
 test("totals count only the lines whose savings count", () => {

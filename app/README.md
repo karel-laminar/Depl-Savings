@@ -35,8 +35,18 @@ Insights reports devices, not lines. The mapping says which devices make up each
 
 - `devices`: the line's own devices; `dose`: its chemical-dose devices (their washes count in the line's recorded time).
   A dose device serving the whole site goes in the site's `site_dose` (site total only).
-- `jira`: the Line Task's numeric issue id. Without it, the page matches the Line Task by name ("CIP 25N - AB Inbev
-  Rosslyn" = `CIP-25N`) and says "matched by name"; the panel lists the site's unmatched Line Tasks with their ids.
+- `jira`: the Line Task's numeric issue id. Without it, the page finds the Line Task itself (`js/match.js`) and
+  says how, in the panel:
+  - **matched by name**: the same name, ignoring case and punctuation ("CIP 25N - AB Inbev Rosslyn" = `CIP-25N`);
+  - **matched loosely**: the same words in any order, leaving out CIP, Station, Line, Circuit, Switchboards and
+    System, and reading SV as "small vessel" (`BBT-Vessel-CIP-1` = "BBT Vessel 1"); a summary's parenthesis also
+    counts as a name ("Fermentation Cold (Cold CIP)" = `Cold CIP Line`);
+  - **partial match: check**: one name's words all appear in the other's and the numbers agree (`Filtration` ~
+    "Filtration 1").
+  Only a single candidate is taken; with none or several, the panel says so and lists the site's free Line Tasks.
+- Reviewing it: `node tools/review-mapping.mjs tasks.json` prints every site's lines with the Line Task each found
+  and how, and the leftovers on both sides; `--pins` prints the ids to pin. `tasks.json` is the page's Jira search
+  (`[{id, key, summary, status}]`), read-only and not committed.
 - `review: true`: added by `tools/seed-mapping.mjs` by a naming rule; remove it once checked.
 
 A new device in an export: `node tools/seed-mapping.mjs` adds it (marked `review`), then check it by hand. The build

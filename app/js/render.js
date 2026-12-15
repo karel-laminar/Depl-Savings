@@ -121,6 +121,14 @@ function boxHtml(l, ui) {
 </button>`;
 }
 
+// How a line found its Line Task (js/match.js); a pinned id shows no label.
+const MATCH_LABEL = { name: "matched by name", loose: "matched loosely", partial: "partial match: check" };
+const MATCH_HELP = {
+  name: "The line's name equals the Line Task's.",
+  loose: "The same words, leaving out CIP, Station, Line, Circuit, Switchboards and System.",
+  partial: "Only part of the name agrees: check that this is the right Line Task.",
+};
+
 function badgeText(l) {
   if (l.state === "later") return `From ${fmtDay(l.first)}`;
   if (l.state === "planned" && l.info?.due) return `Planned ${fmtDay(l.info.due)}`;
@@ -137,9 +145,9 @@ function panelHtml(l, s, vm) {
   const m = l.match;
   const jira = !vm.jiraRead ? `<p class="muted">Jira hasn't been read (see the note at the top).</p>` : m
     ? `<p><a href="${JIRA_BROWSE}${esc(m.task.key)}" target="_blank" rel="noopener">${esc(m.task.key)}</a> · ${esc(m.task.summary)}</p>
-<p><span class="pill">${esc(m.task.status)}</span>${m.by === "name" ? ` <span class="pill warn" title="Pin it: set &quot;jira&quot;: &quot;${esc(m.task.id)}&quot; on this line in mapping/lines.json">matched by name</span>` : ""}</p>
+<p><span class="pill">${esc(m.task.status)}</span>${m.by === "id" ? "" : ` <span class="pill${m.by === "partial" ? " warn" : ""}" title="${esc(MATCH_HELP[m.by])} Pin it: &quot;jira&quot;: &quot;${esc(m.task.id)}&quot; on this line in mapping/lines.json.">${MATCH_LABEL[m.by]}</span>`}</p>
 <div class="verdict st-${l.state}"><div class="eyebrow">Savings count?</div><div class="v">${esc(verdict(l))}</div><div class="small">${esc(reason(l))}</div></div>`
-    : `<div class="verdict st-nojira"><div class="eyebrow">Savings count?</div><div class="v">${vm.checked ? "No: no Line Task" : "No Line Task found"}</div><div class="small">Set "jira" (the Line Task's issue id) on this line in mapping/lines.json.</div></div>
+    : `<div class="verdict st-nojira"><div class="eyebrow">Savings count?</div><div class="v">${vm.checked ? "No: no Line Task" : "No Line Task found"}</div><div class="small">${l.ties.length ? `More than one Line Task fits: ${esc(l.ties.map((t) => t.key).join(", "))}.` : `No Line Task at ${esc(s.name)} has a name close to "${esc(l.name)}".`} Set "jira" (the Line Task's issue id) on this line in mapping/lines.json.</div></div>
 ${s.unmatched.length ? `<p class="small muted">${s.name}'s Line Tasks not matched to a line: ${s.unmatched.map((t) => `<a href="${JIRA_BROWSE}${esc(t.key)}" target="_blank" rel="noopener" title="issue id ${esc(t.id)}">${esc(t.key)}</a> ${esc(t.summary.replace(/\s*-\s*AB\s*Inbev.*$/i, ""))} (id ${esc(t.id)})`).join(" · ")}</p>` : ""}`;
   return `<div class="panel" role="region" aria-label="${esc(l.name)}">
 <div class="p-main">
