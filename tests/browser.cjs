@@ -19,11 +19,14 @@ const server = http.createServer((q, r) => {
 // answers ({ payload }).
 const FAKE = `window.claude = { use: async (cap) => cap !== "mcp" ? null : ({
   callTool: async (server, tool, input) => {
-    if (tool !== "searchJiraIssuesUsingJql") throw { code: "tool_error", message: "unexpected tool " + tool };
     window.__calls = (window.__calls ?? []).concat([{ tool, input }]);
+    window.__field ??= "- [x] Include savings (done 2026-12-01)";
+    if (tool === "getJiraIssue") return { payload: { data: { key: input.issueIdOrKey, fields: { customFields: { "Savings Audit": { id: "customfield_11823", value: window.__field } } } } } };
+    if (tool === "editJiraIssue") { window.__field = input.fields.customfield_11823; return { payload: { data: { key: input.issueIdOrKey, fields: {} } } }; }
+    if (tool !== "searchJiraIssuesUsingJql") throw { code: "tool_error", message: "unexpected tool " + tool };
     return { payload: { data: { isLast: true, issues: [
       { id: "900001", key: "DE-90001", fields: { summary: "GPA Hot CIP Line 3 - AB Inbev Alrode", status: { name: "Operational", statusCategory: { key: "done" } },
-        customFields: { "Savings Audit": { id: "customfield_11823", value: "- [x] Include savings (done 2026-12-01)" } } } },
+        customFields: { "Savings Audit": { id: "customfield_11823", value: window.__field ?? "- [x] Include savings (done 2026-12-01)" } } } },
       { id: "900002", key: "DE-90002", fields: { summary: "Some other line - AB Inbev Alrode", status: { name: "Installation", statusCategory: { key: "indeterminate" } } } },
       { id: "900003", key: "DE-90003", fields: { summary: "Brewhouse - AB Inbev Mysore", status: { name: "Validation", statusCategory: { key: "indeterminate" } } } },
     ] } } };
@@ -69,9 +72,27 @@ const FAKE = `window.claude = { use: async (cap) => cap !== "mcp" ? null : ({
     await page.click('[data-open="alrode|GPA-Hot-CIP-Line-3"]');
     const panel = page.locator(".panel");
     assert.match(await panel.textContent(), /DE-90001/);
-    assert.match(await panel.textContent(), /matched by name/);
+    assert.match(await page.textContent('[data-open="alrode|GPA-Hot-CIP-Line-3"] .stage'), /Operational/, "the Jira stage on the box");
     assert.match(await panel.textContent(), /9\.4%/);
     if (OUT) await panel.screenshot({ path: path.join(OUT, "panel.png") });
+
+    // Untick "Include savings" and save: one read, one write of that line only; the box no longer counts.
+    await page.uncheck(".panel [data-inc-done]");
+    await page.click('.panel [data-act="save-inc"]');
+    await page.waitForSelector(".inc-msg.saved");
+    const writes = (await page.evaluate(() => window.__calls)).filter((c) => c.tool === "editJiraIssue");
+    assert.equal(writes.length, 1);
+    assert.equal(writes[0].input.fields.customfield_11823, "- [ ] Include savings");
+    assert.equal(writes[0].input.contentFormat, "markdown");
+    assert.match(await page.textContent('[data-open="alrode|GPA-Hot-CIP-Line-3"]'), /Planned/);
+    // Tick it again, dated
+    await page.check(".panel [data-inc-done]");
+    await page.fill(".panel [data-inc-on]", "2026-12-07");
+    await page.click('.panel [data-act="save-inc"]');
+    await page.waitForFunction(() => window.__field === "- [x] Include savings (done 2026-12-07)");
+    assert.match(await page.textContent('[data-open="alrode|GPA-Hot-CIP-Line-3"]'), /Counts/);
+    await page.click(".panel .p-close");
+    assert.equal(await page.locator(".panel").count(), 0, "× closes the panel");
 
     await page.click('[data-open="alrode|BBT-Vessel-CIP-1"]');
     assert.match(await page.locator(".panel").textContent(), /DE-90002/, "unmatched Line Tasks are listed for the mapping");

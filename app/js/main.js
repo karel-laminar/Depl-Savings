@@ -1,9 +1,9 @@
-// Start-up and clicks. The figures are in the page (data.js, built from the exports); Jira is read on load and on
-// Refresh, through the viewer's own connector. Nothing is written anywhere.
+// Start-up and clicks. The figures are in the page (data.js, built from the calculated weeks); Jira is read on load
+// and on Refresh, through the viewer's own connector. The one write: a line's "Include savings" (Save in its panel).
 import { DATA } from "./data.js";
 import { viewModel } from "./model.js";
 import { pageHtml } from "./render.js";
-import { connect, loadLineTasks, jiraErrorText } from "./jira.js";
+import { connect, loadLineTasks, saveIncludeSavings, jiraErrorText } from "./jira.js";
 import { initTheme } from "../shared/theme.js";
 
 const KEY = "abi-savings.ui";
@@ -36,9 +36,33 @@ app.addEventListener("click", (e) => {
   else if (t.dataset.open) ui.open = ui.open === t.dataset.open ? null : t.dataset.open;
   else if (t.dataset.act === "close") ui.open = null;
   else if (t.dataset.act === "refresh") { readJira(); return; }
+  else if (t.dataset.act === "save-inc") { saveInc(t.dataset.key); return; }
   render();
   if (t.dataset.open && ui.open) document.querySelector(".panel")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 });
+// The checkbox enables the date (a date only goes with a tick).
+app.addEventListener("change", (e) => {
+  if (!e.target.matches("[data-inc-done]")) return;
+  const date = e.target.closest(".inc")?.querySelector("[data-inc-on]");
+  if (date) date.disabled = !e.target.checked;
+});
+
+async function saveInc(key) {
+  const box = app.querySelector(`.inc[data-inc-for="${CSS.escape(key)}"]`);
+  if (!box) return;
+  const done = box.querySelector("[data-inc-done]").checked, on = box.querySelector("[data-inc-on]").value || null;
+  ui.saving = { key, phase: "saving" }; render();
+  try {
+    const next = await saveIncludeSavings(key, { done, on });
+    const task = ui.jira.tasks.find((x) => x.key === key);
+    if (task) task.savings = next; // what Jira now holds
+    ui.saving = { key, phase: "saved" };
+  } catch (err) {
+    ui.saving = { key, phase: "error", error: jiraErrorText(err) || err?.message || String(err) };
+  }
+  render();
+}
+
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && ui.open) { ui.open = null; render(); } });
 
 async function readJira() {

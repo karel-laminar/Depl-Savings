@@ -4,7 +4,8 @@ A page over the calculated weekly savings in this repository: every AB InBev sit
 projected time and caustic savings, week over week. Click a line to fold open its weeks and its Jira Line Task. A
 line's savings only count in the totals when its Line Task has **Include savings** ticked.
 
-It runs as a **claude.ai Artifact** and reads Jira (read-only) through each viewer's own **Atlassian MCP** connector,
+It runs as a **claude.ai Artifact** and reads Jira through each viewer's own **Atlassian MCP** connector (its one write: a
+line's "Include savings", below),
 with the connector layer of the shared core in [Depl-Apps](https://github.com/karel-laminar/Depl-Apps)
 (`vendor/depl-apps`, a Git submodule; `app/shared` links to its `apps/shared`). Plain HTML, CSS and ES modules.
 
@@ -66,6 +67,10 @@ while planned, `(done …)` once ticked; other lines in the field are ignored. N
 prepend dated remarks to it) and not "Savings Target" (`customfield_11096`, the target percentage). While no Line
 Task holds the item, nothing counts and the page says so.
 
+**In the app:** a line's panel has the item's tick and the day it was ticked (default today); Save reads the field
+fresh, changes that one line (or adds the item) and writes it back as markdown, as the other apps write their
+checklists. Each grid box shows the line's stage: its Line Task's Jira status.
+
 Until `SAVINGS_FIELD` is set, or when Jira can't be read, every line is counted and the page says so. Nothing else
 on the Line Task (status, steps) is looked at.
 
@@ -84,7 +89,8 @@ on the Line Task (status, steps) is looked at.
 ## Publishing
 
 Multi-file artifact: `node tools/publish-files.mjs` lists the files (`index.html`, `styles.css`, `js/…` and `shared/…`
-from the submodule). Capability: `mcp` → server `Atlassian MCP`, tool `searchJiraIssuesUsingJql` (read-only).
+from the submodule). Capability: `mcp` → server `Atlassian MCP`, tools `searchJiraIssuesUsingJql` (the Line Tasks),
+`getJiraIssue` and `editJiraIssue` (the "Include savings" Save).
 Only the shared modules the app imports are published. The page carries the savings figures: keep the artifact
 shared with the team only.
 

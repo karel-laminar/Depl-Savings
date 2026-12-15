@@ -4,7 +4,7 @@
 //   - [x] Include savings (done 2026-11-27)   counted from the first Monday on or after 27 Nov 2026
 //   - [x] Include savings                     counted in every week
 // Pure. Nothing else on the Line Task (its status, steps or subtasks) is looked at.
-import { checklistText, parseChecklist } from "../shared/lists/checklist.js";
+import { checklistText, parseChecklist, applyChecklistOp } from "../shared/lists/checklist.js";
 import { mondayOf } from "./weeks.js";
 
 export const ITEM_TEXT = "Include savings";
@@ -34,4 +34,13 @@ export function countsInWeek(info, weekStart) {
   if (info?.state !== "included") return false;
   const first = firstCountingWeek(info);
   return !first || first <= weekStart;
+}
+
+// The field's text with the item ticked (done on `on`, YYYY-MM-DD, or no date) or unticked; the item is added when
+// the field has none. Only that one line changes: the rest of the field stays as it is (shared/lists/checklist.js).
+export function setIncludeSavings(text, { done, on = null }) {
+  const raw = checklistText(text);
+  const item = parseChecklist(raw).find((i) => norm(i.action) === norm(ITEM_TEXT));
+  if (!item) return applyChecklistOp(raw, { op: "add", item: { action: ITEM_TEXT, doneOn: done ? on || null : null } }).replace(/^- \[ \]/, done ? "- [x]" : "- [ ]");
+  return applyChecklistOp(raw, { op: "toggle", line: item.line, ref: item.ref, done: !!done, on: done ? on || null : null });
 }

@@ -119,7 +119,7 @@ function siteHtml(s, vm, ui) {
     return `<div class="site">${head}<div class="site-note">${esc(inJira + (why ?? "No lines configured."))}</div>${ghosts ? `<div class="lines ghosts">${ghosts}</div>` : ""}</div>`;
   }
   const boxes = lines.map((l) => boxHtml(l, ui)).join("") + ghosts || `<div class="site-note">No line matches the filter.</div>`;
-  return `<div class="site">${head}<div class="lines">${boxes}</div>${open ? panelHtml(open, s, vm) : ""}</div>`;
+  return `<div class="site">${head}<div class="lines">${boxes}</div>${open ? panelHtml(open, s, vm, ui) : ""}</div>`;
 }
 
 const REASONS = { not_listed_in_insights_account: "Not listed in the current Insights account", no_configured_lines: "No lines configured in Insights", configuration_error: "Insights configuration error" };
@@ -130,6 +130,12 @@ const PRJ_USAGE = "* Projected ÷ recorded usage: there is no actualized figure 
 // In the boxes a projected % on recorded usage is set in italics (no "*": the boxes are narrow); the panel marks it "*".
 const pair = (label, v) => `<div class="pair"><span class="k">${label}</span><b class="act">${fmtPct(v?.actualPct)}</b><b class="prj${v?.projectedBase === "usage" ? " usage" : ""}"${v?.projectedBase === "usage" ? ` title="${esc(PRJ_USAGE.replace("* ", ""))}"` : ""}>${fmtPct(v?.projectedPct)}</b></div>`;
 
+// The line's stage: its Line Task's Jira status, coloured by status category (blank when there is none).
+const stageHtml = (l) => {
+  const t = l.match?.task;
+  return `<span class="stage${t ? ` cat-${esc(t.statusCategory || "new")}` : ""}" title="${t ? `${esc(t.key)}: ${esc(t.status)}` : ""}">${t ? esc(t.status) : "&nbsp;"}</span>`;
+};
+
 function boxHtml(l, ui) {
   const open = ui.open === key(l);
   const none = '<i class="none"></i>'.repeat(TREND_WEEKS);
@@ -138,6 +144,7 @@ function boxHtml(l, ui) {
     const why = l.row?.state === "not_exported" ? "The site wasn't exported this week" : "No source records this week";
     return `<button type="button" class="box nodata${open ? " open" : ""}" data-open="${esc(key(l))}" aria-expanded="${open}" title="${esc(why)}">
   <span class="bname" title="${esc(l.name)}">${esc(l.name)}</span>
+  ${stageHtml(l)}
   <span class="spark" aria-hidden="true">${none}</span>
   <span class="badge nodata">no data</span>
 </button>`;
@@ -148,19 +155,12 @@ function boxHtml(l, ui) {
     : `<i class="${STATES[t.state].counted ? "on" : "off"}" style="height:${2 + Math.round(10 * t.row.time.actualPct / max)}px" title="W${t.week.week}: ${fmtPct(t.row.time.actualPct)}"></i>`)).join("");
   return `<button type="button" class="box st-${l.state}${open ? " open" : ""}" data-open="${esc(key(l))}" aria-expanded="${open}">
   <span class="bname" title="${esc(l.name)}">${esc(l.name)}</span>
+  ${stageHtml(l)}
   ${pair("T", l.row?.time)}${pair("C", l.row?.caustic)}
   <span class="spark" aria-hidden="true">${spark}</span>
   <span class="badge st-${l.state}" title="${esc(badgeText(l))}">${esc(badgeText(l))}</span>
 </button>`;
 }
-
-// How a line found its Line Task (js/match.js); a pinned id shows no label.
-const MATCH_LABEL = { name: "matched by name", loose: "matched loosely", partial: "partial match: check" };
-const MATCH_HELP = {
-  name: "The line's name equals the Line Task's.",
-  loose: "The same words, leaving out CIP, Station, Line, Circuit, Switchboards and System.",
-  partial: "Only part of the name agrees: check that this is the right Line Task.",
-};
 
 function badgeText(l) {
   if (l.state === "later") return `From ${fmtDay(l.first)}`;
@@ -168,7 +168,7 @@ function badgeText(l) {
   return { unchecked: "Not checked", nojira: "No Jira" }[l.state] ?? STATES[l.state].label; // short: the boxes are narrow
 }
 
-function panelHtml(l, s, vm) {
+function panelHtml(l, s, vm, ui) {
   const rows = [...l.trend].reverse().map((t) => {
     const r = t.row;
     return `<tr${STATES[t.state].counted ? "" : ' class="off"'}><td>W${t.week.week} · ${esc(fmtRange(t.week))}</td><td>${r ? r.washes : "—"}</td><td>${r?.time?.recordedS != null ? fmtHours(r.time.recordedS) : "—"}</td>
@@ -178,8 +178,8 @@ function panelHtml(l, s, vm) {
   const m = l.match;
   const jira = !vm.jiraRead ? `<p class="muted">Jira hasn't been read (see the note at the top).</p>` : m
     ? `<p><a href="${JIRA_BROWSE}${esc(m.task.key)}" target="_blank" rel="noopener">${esc(m.task.key)}</a> · ${esc(m.task.summary)}</p>
-<p><span class="pill">${esc(m.task.status)}</span>${m.by === "id" ? "" : ` <span class="pill${m.by === "partial" ? " warn" : ""}" title="${esc(MATCH_HELP[m.by])} Pin it in mapping/jira.json: &quot;${esc(l.name)}&quot;: &quot;${esc(m.task.id)}&quot;.">${MATCH_LABEL[m.by]}</span>`}</p>
-<div class="verdict st-${l.state}"><div class="eyebrow">Savings count?</div><div class="v">${esc(verdict(l))}</div><div class="small">${esc(reason(l))}</div></div>`
+<p><span class="pill">${esc(m.task.status)}</span></p>
+<div class="verdict st-${l.state}"><div class="eyebrow">Savings count?</div><div class="v">${esc(verdict(l))}</div><div class="small">${esc(reason(l))}</div>${vm.checked ? incEditHtml(l, m.task, ui) : ""}</div>`
     : `<div class="verdict st-nojira"><div class="eyebrow">Savings count?</div><div class="v">${vm.checked ? "No: no Line Task" : "No Line Task found"}</div><div class="small">${l.ties.length ? `More than one Line Task fits: ${esc(l.ties.map((t) => t.key).join(", "))}.` : `No Line Task at ${esc(s.name)} has a name close to "${esc(l.name)}".`} Pin the Line Task's issue id to this line in mapping/jira.json.</div></div>
 ${s.unmatched.length ? `<p class="small muted">${s.name}'s Line Tasks not matched to a line: ${s.unmatched.map((t) => `<a href="${JIRA_BROWSE}${esc(t.key)}" target="_blank" rel="noopener" title="issue id ${esc(t.id)}">${esc(t.key)}</a> ${esc(t.summary.replace(/\s*-\s*AB\s*Inbev.*$/i, ""))} (id ${esc(t.id)})`).join(" · ")}</p>` : ""}`;
   return `<div class="panel" role="region" aria-label="${esc(l.name)}">
@@ -189,7 +189,23 @@ ${s.unmatched.length ? `<p class="small muted">${s.name}'s Line Tasks not matche
   <table class="wk-table"><thead><tr><th>Week</th><th>Washes</th><th>Cleaning</th><th class="act">Time A</th><th class="prj">Time P</th><th class="act">Caustic A</th><th class="prj">Caustic P</th><th>Jira</th></tr></thead><tbody>${rows}</tbody></table>
   <p class="small muted">Greyed weeks don't count in the totals. Percentages: savings ÷ (recorded + actualized), from scripts/savings.py. ${esc(PRJ_USAGE)} In the line boxes it is set in italics.</p>
 </div>
-<div class="p-side"><h4>Jira</h4>${jira}<button type="button" class="btn" data-act="close">Close</button></div>
+<div class="p-side"><h4>Jira</h4>${jira}</div>
+<button type="button" class="p-close" data-act="close" aria-label="Close" title="Close (Esc)">×</button>
+</div>`;
+}
+
+// Tick or untick "Include savings" on the Line Task, with the day it was ticked (default today); Save writes it to Jira.
+function incEditHtml(l, task, ui) {
+  const on = l.info?.state === "included", d = new Date();
+  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const sv = ui.saving?.key === task.key ? ui.saving : null;
+  const msg = !sv ? "" : sv.phase === "saving" ? "Saving…" : sv.phase === "saved" ? "Saved in Jira." : `Not saved: ${sv.error}`;
+  return `<div class="inc" data-inc-for="${esc(task.key)}">
+  <label class="inc-check"><input type="checkbox" data-inc-done${on ? " checked" : ""}> Include savings</label>
+  <label class="inc-date">ticked on <input type="date" data-inc-on value="${esc(l.info?.from ?? today)}"${on ? "" : " disabled"}></label>
+  <button type="button" class="btn primary" data-act="save-inc" data-key="${esc(task.key)}"${sv?.phase === "saving" ? " disabled" : ""}>Save</button>
+  ${msg ? `<span class="inc-msg ${sv.phase}">${esc(msg)}</span>` : ""}
+  ${l.state === "notset" ? `<div class="small muted">Not on the Line Task yet: Save adds the item.</div>` : ""}
 </div>`;
 }
 

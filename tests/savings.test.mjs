@@ -115,3 +115,14 @@ test("weeks", () => {
   assert.equal(isoWeek("2026-12-07"), 50);
   assert.equal(isoWeek("2027-01-04"), 1);
 });
+
+test("ticking and unticking Include savings changes only its line", async () => {
+  const { setIncludeSavings: set } = await import("../app/js/savings.js");
+  assert.equal(set("- [ ] Include savings", { done: true, on: "2026-12-15" }), "- [x] Include savings (done 2026-12-15)");
+  assert.equal(set("- [x] Include savings (done 2026-12-15)", { done: false }), "- [ ] Include savings");
+  assert.equal(set("- [ ] Include savings", { done: true }), "- [x] Include savings", "a tick without a date");
+  assert.equal(set("", { done: false }), "- [ ] Include savings", "added when missing");
+  assert.equal(set(null, { done: true, on: "2026-12-01" }), "- [x] Include savings (done 2026-12-01)");
+  assert.equal(set("Note\n- [ ] include savings (due 2026-12-20)", { done: true, on: "2026-12-01" }),
+    "Note\n- [x] include savings (due 2026-12-20) (done 2026-12-01)", "other lines, case and the due date kept");
+});
