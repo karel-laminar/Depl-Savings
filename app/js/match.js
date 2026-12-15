@@ -4,7 +4,7 @@
 //   id       mapping/jira.json (the line's "jira": the issue's numeric id). The rule; it never guesses.
 //   name     the line's name or a device, reduced to letters and digits, equals the summary's line part
 //            ("CIP 25N" = "CIP-25N"; a parenthesis in the summary dropped: "Fermentation 1 (CIP 2.5)").
-//   loose    the same words, in any order, leaving out filler words (FILLER) and reading SV as "small vessel";
+//   loose    the same words, in any order, leaving out filler words (FILLER: CIP, Station, Line or L, ...) and reading SV as "small vessel";
 //            the summary's parenthesis also counts as a name on its own ("Fermentation Cold (Cold CIP)").
 //   partial  one name's words all appear in the other's, and the numbers agree (when both have numbers):
 //            "Filtration" ~ "Filtration 1", "CIP Soda" ~ "Soda Quente". Shown as a partial match, to check.
@@ -18,7 +18,8 @@ export function splitSummary(summary) {
   return m ? { line: m[1], site: m[2] } : null;
 }
 
-export const FILLER = new Set(["cip", "station", "line", "circuit", "switchboard", "switchboards", "system"]);
+// "l" is "line" as in "CIP140 L1" (= CIP 140-1).
+export const FILLER = new Set(["cip", "station", "line", "l", "circuit", "switchboard", "switchboards", "system"]);
 const SYNONYMS = { sv: ["small", "vessel"] };
 // A name → its words: letters and numbers apart ("CIP0" → cip 0, "Brewhouse2" → brewhouse 2), "#" dropped,
 // synonyms spelled out, filler left out. ("SYS1" keeps "sys": only the word "system" is filler.)

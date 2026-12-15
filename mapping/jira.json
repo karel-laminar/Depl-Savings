@@ -1,8 +1,25 @@
 {
-  "_about": "Pinned Jira Line Tasks: site id \u2192 line name (as in config/sites.json) \u2192 the Line Task's numeric issue id. A pinned line skips the page's name matching (app/js/match.js). Confirmed by hand.",
+  "_about": "Pinned Jira Line Tasks: site id → line name (as in config/sites.json) → the Line Task's numeric issue id. A pinned line skips the page's name matching (app/js/match.js). Confirmed by hand.",
   "sites": {
     "apan": {
+      "BBT - Spare": "46094",
       "Filtration": "46087"
+    },
+    "jacarei": {
+      "BBT": "46277",
+      "Brewhouse-1": "46275",
+      "CIP 140-1": "46282",
+      "CIP 140-2": "46279",
+      "CIP 178-1": "46274",
+      "CIP 178-2": "46278",
+      "CIP Yeast": "46280",
+      "filler": "46356"
+    },
+    "jundiai": {
+      "Filler": "46200"
+    },
+    "leuven": {
+      "effluent": "46199"
     },
     "munich": {
       "filtration-production": "46338"

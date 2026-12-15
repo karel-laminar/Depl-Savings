@@ -54,6 +54,7 @@ test("Line Task summaries and name matching", () => {
 test("loose and partial matching", () => {
   assert.deepEqual(words("GPA-Cold-SV-CIP"), ["gpa", "cold", "small", "vessel"]);
   assert.deepEqual(words("Chips CIP Header #1"), ["chips", "header", "1"]);
+  assert.deepEqual(words("CIP140 L1"), words("CIP 140-1"), "L1 is line 1");
   assert.equal(squash("Jundiaí"), squash("Jundiai"), "accents don't matter");
   const L = (name) => ({ name, devices: [name] });
   const T = (id, line, site = "Testville") => ({ id, key: `DE-${id}`, summary: `${line} - AB Inbev ${site}` });
