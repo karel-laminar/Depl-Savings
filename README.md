@@ -1,115 +1,95 @@
-# ABI weekly savings archive
+# ABI weekly CSV savings
 
-This repository holds the original Insights Summary exports used to track AB InBev time and caustic savings week over week.
+[karel-laminar/Depl-Savings](https://github.com/karel-laminar/Depl-Savings) archives weekly AB InBev Insights Summary CSVs and calculates time and caustic savings by site and line.
 
-Repository: [karel-laminar/Depl-Savings](https://github.com/karel-laminar/Depl-Savings).
+**All numerical calculation inputs come exclusively from the CSV exports.** Home-card readings, screenshots, old calculated totals and chat history are not inputs. This repository contains the definitions, mappings, scripts, tests and original CSVs needed to reproduce its data outputs offline.
 
-## Folder structure
+## Quick start
 
-```text
-abi-savings/
-├── data/
-│   ├── raw/{site-id}/{year}/{site-id}__{week-start}__{week-end}__insights-summary.csv
-│   └── processed/{site-id}/{year}/{site-id}__{week-start}__{week-end}__line-savings.csv
-├── manifests/{week-start}__{week-end}.json
-├── mapping/lines.json                 which Insights devices make up each line (and its Jira Line Task)
-├── reports/{week-start}__{week-end}/abi-savings.html
-├── app/                               the savings grid (claude.ai Artifact), see app/README.md
-├── tools/                             build.mjs (processed CSVs + app data), seed-mapping.mjs, publish-files.mjs
-├── tests/
-├── vendor/depl-apps/                  Git submodule: Depl-Apps, for its shared core (apps/shared)
-└── README.md
+Requires **Python 3.10+**, with no third-party packages. From the repository root:
+
+```sh
+python scripts/savings.py validate --week-start 2026-12-07
+python scripts/savings.py calculate --week-start 2026-12-07
+python -m unittest discover -s tests -v
 ```
 
-Raw and processed year folders exist for all 23 sites. `.gitkeep` files retain empty folders when committed to Git; they are not data or reports. `data/processed` is written by `node tools/build.mjs` from the raw files and `mapping/lines.json`; never edit it by hand.
+The archived week has 23 site entries, 14 raw exports, 2,705 source records and 127 configured lines. Thirteen exports contain records; Jacarei is a real header-only export. Nine sites have no export. The calculation also retains newly observed, unmapped CSV devices as flagged additional lines in future weeks.
 
-Clone with `git clone --recurse-submodules` (or run `git submodule update --init` afterwards).
+The CLI finds this repository relative to its own location, not your current working directory. To point it at another checkout, put `--root /path/to/checkout` **before** the subcommand. Python is the only required runtime; no Insights login, network connection or local Downloads folder is required to calculate existing weeks.
 
-## Savings grid app
+## Where to find the context
 
-`app/` is a page over every week here: sites and lines with actualized and projected savings, week over week, and each line's Jira Line Task. A line's savings only count when its Line Task has "Include savings" ticked. How it works, the mapping and the weekly steps: [app/README.md](app/README.md).
+| File | Purpose |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | Operating instructions for other agents. |
+| [docs/CALCULATIONS.md](docs/CALCULATIONS.md) | Exact formulas, source fields, missing-data rules and aggregation cohorts. |
+| [docs/DATA_SCHEMA.md](docs/DATA_SCHEMA.md) | Raw/processed schemas, statuses, flags and collection metadata. |
+| [docs/SITES.md](docs/SITES.md) | Individual site Insights links and route limitations. |
+| [config/sites.json](config/sites.json) | Site/line identifiers, links, aliases and CSV column mappings; no savings numbers. |
+| [scripts/savings.py](scripts/savings.py) | Canonical import, validation and calculation implementation. |
+| [tests/test_savings.py](tests/test_savings.py) | Calculation, integrity, portability and archived-data checks. |
 
-## Filename rules
-
-Use `{site-id}__{week-start}__{week-end}__{content}.csv`.
-
-- Site IDs use lowercase ASCII and hyphens: `alrode`, `los-angeles`, `st-louis`, `jacarei`, `jundiai`. Keep these IDs stable even if a display name changes.
-- Dates use `YYYY-MM-DD`. The period is Monday through Sunday; both dates in the filename are inclusive.
-- Use the selected reporting dates, not the date the file was downloaded or copied.
-- The year folder follows the week-start date, including weeks that cross a year boundary.
-- `insights-summary` means the unchanged raw site export. `line-savings` is reserved for a calculated file with one row per line.
-- Keep all exported devices and circuit records in the site's raw weekly file. Do not create a separate raw file for every line.
-- Use one canonical file per site and week. For a corrected re-export, retain the same path and let Git record the revision; update the manifest checksum, timestamp evidence and an explanation in the commit. Never silently replace a different export.
-
-Example for consecutive weeks:
+## Folder and naming rules
 
 ```text
-data/raw/st-louis/2026/st-louis__2026-12-07__2026-12-13__insights-summary.csv
-data/raw/st-louis/2026/st-louis__2026-12-14__2026-12-20__insights-summary.csv
+data/
+  raw/{site-id}/{year}/{site-id}__{week-start}__{week-end}__insights-summary.csv
+  processed/{site-id}/{year}/{site-id}__{week-start}__{week-end}__line-savings.csv
+  processed/_weekly/{year}/abi__{week-start}__{week-end}__line-savings.csv
+  processed/_weekly/{year}/abi__{week-start}__{week-end}__site-savings.csv
+  processed/_weekly/{year}/abi__{week-start}__{week-end}__savings.json
+manifests/{week-start}__{week-end}.json
 ```
 
-The second example is a future naming example; that file has not been created.
+Use lowercase ASCII site slugs and hyphens (`los-angeles`, `st-louis`, `jacarei`), ISO dates (`YYYY-MM-DD`), and Monday-Sunday periods with inclusive filename dates. The year follows the week-start date even across New Year. Use reporting dates, not download dates. Keep one canonical raw file per site/week, containing all exported devices and records. `.gitkeep` retains empty scaffold directories and is not data.
 
-## Preserve raw evidence
+Never edit/re-save a raw CSV, fill blanks with zero, convert units, rename source devices, reorder rows or drop records. CSV line-ending conversion is disabled by `.gitattributes`; copied bytes and SHA-256 must remain identical. Generated data belongs under `data/processed`.
 
-Copy the original download without changing its bytes. Do not open and re-save it through Excel, convert units, reorder records, normalize headers, fill blanks with zero or edit device names in `data/raw`. Do transformations in `data/processed` and keep the source-to-line mappings with the processing logic.
+## Collect and calculate a new week
 
-The repository's `.gitattributes` disables Git line-ending conversion for CSV files. This keeps raw file bytes and manifest SHA-256 checksums consistent across Windows and other systems. Markdown and JSON use LF line endings.
+Initialize the next reporting period:
 
-CSV `device_name` values can include chemical-dose devices and aliases. Their distinct count is not the configured line count. CSV wash timestamps do not establish the full selected reporting week: the first and last wash may fall inside a much larger selected period, and an empty export has no wash dates.
+```sh
+python scripts/savings.py init-week --week-start 2026-12-14
+```
 
-## Weekly manifest
+This creates a manifest with all 23 sites initially `not_exported` / `not_collected`. It does not reuse previous savings or previous unavailable-site reasons.
 
-`manifests/2026-12-07__2026-12-13.json` covers all 23 expected sites and records:
+Select the completed week's exact dates and all devices in Insights. Download each available site's Summary CSV. Import each file using its known site ID:
 
-- Site IDs, display names, zones and site export status.
-- Relative raw file paths, original download filenames, SHA-256 checksums, byte sizes, data-row counts and column counts.
-- The reporting dates, source URLs and selected-filter evidence.
-- Timestamp provenance and explicit gaps in the original collection evidence.
+```sh
+python scripts/savings.py import --week-start 2026-12-14 --site st-louis --csv "/path/to/download.csv"
+```
 
-Statuses have distinct meanings:
+Add `--reporting-timezone America/Chicago` only if that was the site's actual reporting timezone, and `--exported-at 2026-12-21T09:00:00Z` only if that actual export timestamp is known. Those are examples, not defaults. Otherwise metadata stays null. The CLI cannot infer or verify UI date/device filters from the CSV records; the collector must record any narrower scope in the manifest.
 
-| Status | Meaning |
-| --- | --- |
-| `downloaded` | A CSV with data records was copied. |
-| `empty_export` | The actual downloaded CSV has headers and zero records. Preserve it. |
-| `not_exported` | No CSV exists for that site in this collection. The recorded reason is provided; do not create a fake empty export. |
+Import copies bytes into the canonical raw path and updates the manifest checksum, size, row count and source filename. A different file at an existing site/week path is rejected unless `--replace` is supplied for an intentional correction; Git records that revision. An identical import is a no-op. Do not use filesystem modification time as an actual export timestamp.
 
-The actual export timestamps and site reporting timezones were not recorded, so their manifest values are `null`. The Downloads modification times are retained as explicitly labelled proxies. The collector's timezone must not be used as a substitute for a site's reporting timezone. Source URLs are reconstructed from the recorded site and date selection; they were not re-opened during this copy.
+Repeat for the other sites. For sites without an export, update the manifest's `reason` based on current evidence. An actual header-only CSV is `empty_export`; missing files are `not_exported`, not fake empty CSVs.
 
-Missing-site reasons come from the earlier review, not a new live check. These raw files do not independently verify the Insights Home cards or resolve the previously flagged caustic coverage gaps.
+Then validate, calculate and inspect the data/coverage flags:
 
-## Initial import: 7–13 December 2026
+```sh
+python scripts/savings.py validate --week-start 2026-12-14
+python scripts/savings.py calculate --week-start 2026-12-14
+python -m unittest discover -s tests -v
+```
 
-Fourteen files were matched to the earlier site-labelled copies using SHA-256 before copying. Thirteen contain records; Jacarei has a header-only export. Nine other expected sites are recorded as `not_exported` with their earlier review reason.
+The consolidated site CSV has all 23 sites. Line CSVs include only lines with source records; a site with no line records gets an empty CSV containing the header only. Lines with explicit zero savings remain included because zero is data. The JSON retains configured lines without records as unknown, plus source fields, numeric/blank cell counts, line mappings and comparable-site cohorts. The manifest still distinguishes missing exports from actual empty exports. Review unmapped devices, negative values, duplicate rows and unconfirmed metric mappings before committing the week's raw files, manifest and generated data together.
 
-| Download suffix | Site ID |
-| --- | --- |
-| `(2)` | alrode |
-| `(3)` | chamdor |
-| `(4)` | newlands |
-| `(5)` | prospecton |
-| `(6)` | rosslyn |
-| `(7)` | hyderabad |
-| `(8)` | leuven |
-| `(9)` | munich |
-| `(10)` | apan |
-| `(11)` | cartersville |
-| `(12)` | los-angeles |
-| `(13)` | st-louis |
-| `(14)` | jacarei |
-| `(15)` | rio |
+## Calculation limits that matter
 
-The original name is `laminar_insights_summary_page_export (N).csv`. Download `(1)` is an identical St-Louis duplicate of `(13)` and was excluded. The unsuffixed download was outside this identified collection and was also excluded. All original Downloads files remain untouched.
+- Time is measured in seconds; configured caustic fields are in liters. Amounts and both percentage bases are saved without UI rounding.
+- Missing columns, all-blank buckets, no rows and no export remain unknown. Sums of sparse fields are explicitly reported-numeric-cell subtotals, not complete estimates.
+- Reference percentages divide by `usage + actualized savings`; reported-usage percentages divide by `usage`. Neither percentage uses a zero/unknown denominator. Portfolio percentages use a disclosed common site cohort and a ratio of sums, never an average of percentages.
+- Caustic definitions differ by site. Only five sites currently have explicit field-family mappings. Others remain unknown; unrelated caustic loss/dilution/dosage columns are not automatically combined. This includes the documented Cartersville mapping gap.
+- A successful calculation is not independent validation of the provider's savings predictions or of the original date/filter selection.
 
-## Add the next week
+See [CALCULATIONS.md](docs/CALCULATIONS.md) before changing any formula or field definition.
 
-1. Select the same completed Monday–Sunday period in Insights for each site. Record the timezone and filters at collection time.
-2. Download an all-device Summary CSV for each available site.
-3. Copy it unchanged into the site's year folder using the filename convention above.
-4. Add the weekly manifest with all 23 sites, including empty exports and unavailable sites. Record the actual export timestamp when known, and calculate the checksum from the copied file.
-5. Verify the copied bytes match the downloads, the manifest paths exist and the site statuses are complete.
-6. Run `node tools/seed-mapping.mjs` if the exports have new devices and review them in `mapping/lines.json`, then `node tools/build.mjs` (writes `data/processed` and `app/js/data.js`) and `npm test`.
-7. Review and commit the week's changes together, then republish the app.
+## Initial collection provenance
 
-For processing, exclude an overlapping wash/record only under an explicit documented rule; do not infer reporting boundaries from CSV record minima and maxima. Avoid double-counting by importing each site/week's canonical raw file once.
+The week `2026-12-07__2026-12-13` was imported from Downloads exports `(2)` through `(15)`, mapped in this order: Alrode, Chamdor, Newlands, Prospecton, Rosslyn, Hyderabad, Leuven, Munich, Apan, Cartersville, Los Angeles, St-Louis, Jacarei, Rio. Each source matched the prior site-labelled copy by SHA-256. Download `(1)` was an identical St-Louis duplicate of `(13)` and was excluded; the unsuffixed download was outside this identified collection. Source Downloads files were not modified.
+
+The initial manifest explicitly preserves unknown site reporting timezones and actual export timestamps as null. Its filesystem modification timestamps are labelled proxies, and unavailable-site reasons are historical observations. They are not automatically carried into future weeks. No numeric Home readings are stored or required by this calculation pipeline.
