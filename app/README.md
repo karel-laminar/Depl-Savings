@@ -54,6 +54,20 @@ One checklist item on the Line Task, in the field `js/config.js → SAVINGS_FIEL
 | no such item | Not included | not counted |
 | no Line Task for the line | No Jira line | not counted |
 
+### The field
+
+A Jira admin creates it once (Settings → Issues → Custom fields), as the step checklists are made:
+
+- **Name:** `Savings Checklist`. **Type:** Paragraph (multi-line text), the same as Installation Checklist
+  (`customfield_11777`), so Jira shows the item as a real checkbox.
+- **Context:** project DE, issue type Line Task (`11386`); on the Line Task create, edit and view screens.
+- **Value:** one line, in the shared checklist format (`shared/lists/checklist.js`), only the item above. The dates
+  are ISO days: `(due …)` while planned, `(done …)` once ticked. Other lines in the field are ignored.
+- Then put its id (`customfield_…`) in `js/config.js → SAVINGS_FIELD`, run the tests and republish.
+
+Not the description (other apps prepend dated remarks to it) and not "Savings Target" (`customfield_11096`, which
+holds the target percentage).
+
 Until `SAVINGS_FIELD` is set, or when Jira can't be read, every line is counted and the page says so. Nothing else
 on the Line Task (status, steps) is looked at.
 
@@ -74,7 +88,11 @@ on the Line Task (status, steps) is looked at.
 
 Multi-file artifact: `node tools/publish-files.mjs` lists the files (`index.html`, `styles.css`, `js/…` and `shared/…`
 from the submodule). Capability: `mcp` → server `Atlassian MCP`, tool `searchJiraIssuesUsingJql` (read-only).
-The page carries the savings figures: keep the artifact shared with the team only.
+Only the shared modules the app imports are published. The page carries the savings figures: keep the artifact
+shared with the team only.
+
+Published (private): https://claude.ai/artifact/4SwagYMJycLHKzoHc7HvqG (slug `1beaa594-425e-4318-a12e-e4737dbbe523`).
+Republish with the same file list and that slug; the `mcp` declaration carries over.
 
 ## Shared core
 
