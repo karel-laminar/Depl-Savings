@@ -18,7 +18,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-ALGORITHM_VERSION = '1.0.0'
+ALGORITHM_VERSION = '1.0.1'
 SUCCESS = {'downloaded', 'empty_export'}
 METRICS = ('time', 'caustic')
 
@@ -303,6 +303,7 @@ def calculate(root, start):
     output = {'schema_version':1,'algorithm_version':ALGORITHM_VERSION,'reporting_period':manifest['reporting_period'],
               'calculation_input_policy':'Numeric calculations use only numeric cells in the selected manifest CSV files. Configuration supplies metadata and field names, never savings values.',
               'missing_value_policy':'Null means no reported numeric value; CSV writes an empty cell. No zero imputation. Reported sums ignore blank cells and flag sparse fields.',
+              'line_csv_policy':'Only lines with source records appear in line CSVs. Sites with no line records receive header-only CSVs. JSON retains the full catalogue with explicit no-record states.',
               'source_manifest':f'manifests/{key}.json','manifest_sha256':checksum((root/'manifests'/f'{key}.json').read_bytes()),
               'config_sha256':checksum((root/'config/sites.json').read_bytes()),
               'source_code_sha256':checksum(Path(__file__).read_bytes()),
@@ -312,10 +313,10 @@ def calculate(root, start):
     dest=root/'data/processed/_weekly'/start[:4]
     write_json(dest/f'abi__{key}__savings.json',output)
     columns=list(flatten(site_results[0]))
-    write_csv(dest/f'abi__{key}__line-savings.csv',[flatten(l) for l in line_results],columns)
+    write_csv(dest/f'abi__{key}__line-savings.csv',[flatten(l) for l in line_results if l['row_count']>0],columns)
     write_csv(dest/f'abi__{key}__site-savings.csv',[flatten(s) for s in site_results])
     for site in config['sites']:
-        lines=[flatten(l) for l in line_results if l['site_id']==site['id']]
+        lines=[flatten(l) for l in line_results if l['site_id']==site['id'] and l['row_count']>0]
         path=root/'data/processed'/site['id']/start[:4]/f'{site["id"]}__{key}__line-savings.csv'
         write_csv(path,lines,columns)
     return output
@@ -416,6 +417,7 @@ def main(argv=None):
         else:
             result=calculate(root,args.week_start)
             print(json.dumps({'week_start':args.week_start,'sites':len(result['sites']),'line_rows':len(result['lines']),
+                              'csv_line_rows':sum(l['row_count']>0 for l in result['lines']),
                               'input_csv_files':sum(s['export_status'] in SUCCESS for s in result['sites']),
                               'output_directory':str(root/'data/processed/_weekly'/args.week_start[:4])}))
     except (ValueError,KeyError,OSError,csv.Error,json.JSONDecodeError) as exc:

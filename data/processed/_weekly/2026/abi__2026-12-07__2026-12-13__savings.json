@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "algorithm_version": "1.0.0",
+  "algorithm_version": "1.0.1",
   "reporting_period": {
     "start_date": "2026-12-07",
     "end_date": "2026-12-13",
@@ -10,10 +10,11 @@
   },
   "calculation_input_policy": "Numeric calculations use only numeric cells in the selected manifest CSV files. Configuration supplies metadata and field names, never savings values.",
   "missing_value_policy": "Null means no reported numeric value; CSV writes an empty cell. No zero imputation. Reported sums ignore blank cells and flag sparse fields.",
+  "line_csv_policy": "Only lines with source records appear in line CSVs. Sites with no line records receive header-only CSVs. JSON retains the full catalogue with explicit no-record states.",
   "source_manifest": "manifests/2026-12-07__2026-12-13.json",
   "manifest_sha256": "a042f09d6e5f990c26c42675d6284ce18335d13736a29cc0ed7700c7149a3251",
   "config_sha256": "1ece6972b8a71080a06e4b6537769ab2259b42ec2d636077eed95b652ed80974",
-  "source_code_sha256": "79179737baf54fef45d44e78fab98be171e5f0bc3cd9863d2b9360cfc1e0e281",
+  "source_code_sha256": "35a0449f6ffdccf713795907034544b67a6e44fa67870166b0e0c1a9a36692cb",
   "totals": {
     "time": {
       "unit": "seconds",

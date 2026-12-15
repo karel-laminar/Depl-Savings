@@ -29,7 +29,9 @@ data/processed/_weekly/{year}/abi__{start}__{end}__site-savings.csv
 data/processed/_weekly/{year}/abi__{start}__{end}__savings.json
 ```
 
-Per-site line files are written for every configured site. A site with no configured or observed lines receives a header-only processed line file and still appears in the 23-row consolidated site file. Missing/empty exports do not receive fabricated numeric records. Each generated file is replaced deterministically when the same week is recalculated, including header-only files, so obsolete per-site rows are not retained.
+Per-site line files are written for every configured site. Line CSVs contain only lines with at least one source record. Configured lines with no source records are omitted from both the per-site and consolidated line CSVs. If no lines at a site have source records, its processed line CSV contains the header only, even when the configuration lists lines. These are empty CSVs, not zero-byte files, so the column schema remains readable. Existing rows are replaced on recalculation, including when a previously populated file becomes header-only.
+
+The 23-row consolidated site CSV, the manifest and the JSON retain site/export availability. The JSON also retains the full line catalogue with explicit `no_records` / `not_exported` states. Header-only processed files do not change a missing raw export into an `empty_export`. Raw files are never fabricated. Lines with source records and explicit numeric zeros remain in CSVs; zero savings is data. Lines with source records but missing savings fields also remain, with blank values and flags.
 
 Flat CSV identifier columns include `site_id`, `site_name`, `zone`, `device_id`, `line_name`, `line_key`, export status/reason, result state, record/duplicate counts, raw path/checksum and Insights Home/Summary links. Site rows have empty line identifiers.
 

@@ -18,6 +18,7 @@ The script finds the repository relative to itself, so it also works from a diff
 - `config/sites.json` supplies identifiers, display names, URLs, aliases and column definitions only. It must not supply savings values, percentages or fallback zeros.
 - Preserve raw CSV bytes. The manifest checksum must match the actual file. `.gitattributes` disables CSV line-ending conversion.
 - Missing columns, all-blank fields, empty exports and absent exports are unknown, not zero. Explicit numeric `0` is zero. Sparse fields produce sums of numeric cells with coverage flags.
+- Line CSVs include only lines with source records. Write a header-only processed CSV when a site has no line records; do not emit placeholder rows. Preserve no-record line/site statuses in JSON and the manifest. Never fabricate a raw empty export for a site that was not exported. Explicit numeric zeros and missing-metric rows with source records are retained.
 - Do not average percentages. Use the ratio of summed numerators and denominators over the same eligible site cohort. Keep reference-baseline and reported-usage percentages distinct.
 - Do not combine caustic loss, dilution, dosage and concentration measures. Use only the configured CSV field family. An unconfigured caustic mapping remains unknown.
 - Never guess a device ID or a site URL. Known links are in config; missing routes remain null. Unknown CSV device names are retained as flagged additional lines, not discarded.

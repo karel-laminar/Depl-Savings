@@ -133,6 +133,14 @@ class ArchiveTests(unittest.TestCase):
     def do_import(self,replace=False):
         return savings.import_export(self.root,'2026-12-14','test-site',self.source,replace=replace)
 
+    def processed_lines(self, week='2026-12-14'):
+        _,_,key=savings.period(week)
+        path=self.root/'data/processed/test-site'/week[:4]/f'test-site__{key}__line-savings.csv'
+        with path.open(encoding='utf-8',newline='') as handle:
+            reader=csv.DictReader(handle)
+            self.assertIn('time_actualized',reader.fieldnames)
+            return list(reader)
+
     def test_import_preserves_bytes_and_checksum(self):
         path=self.do_import()
         self.assertEqual(path.read_bytes(),self.blob)
@@ -185,6 +193,7 @@ class ArchiveTests(unittest.TestCase):
         result=savings.calculate(self.root,'2026-12-21')
         self.assertIsNone(result['sites'][0]['metrics']['time']['actualized'])
         self.assertEqual(result['sites'][0]['export_status'],'not_exported')
+        self.assertEqual(self.processed_lines('2026-12-21'),[])
 
     def test_unknown_devices_and_duplicate_rows_stay_visible(self):
         self.source.write_bytes(b'device_name,u,a,p\nNew CIP,1,0,1\nNew CIP,1,0,1\n')
@@ -205,6 +214,34 @@ class ArchiveTests(unittest.TestCase):
         result=savings.calculate(self.root,'2026-12-14')
         self.assertEqual(result['sites'][0]['export_status'],'empty_export')
         self.assertIsNone(result['sites'][0]['metrics']['time']['usage'])
+        self.assertEqual(self.processed_lines(),[])
+
+    def test_line_without_records_is_omitted_from_csv_but_retained_in_json(self):
+        self.config['sites'][0]['lines'].append({'device_id':'456','name':'No Records'})
+        savings.write_json(self.root/'config/sites.json',self.config)
+        self.do_import()
+        result=savings.calculate(self.root,'2026-12-14')
+        self.assertEqual([r['line_name'] for r in self.processed_lines()],['CIP'])
+        missing=next(l for l in result['lines'] if l['line_name']=='No Records')
+        self.assertEqual(missing['state'],'no_records')
+        self.assertIsNone(missing['metrics']['time']['actualized'])
+
+    def test_explicit_zero_savings_line_is_not_removed(self):
+        self.source.write_bytes(b'device_name,u,a,p\nCIP,100,0,0\n')
+        self.do_import()
+        savings.calculate(self.root,'2026-12-14')
+        rows=self.processed_lines()
+        self.assertEqual(len(rows),1)
+        self.assertEqual(float(rows[0]['time_actualized']),0)
+
+    def test_recalculation_replaces_populated_output_with_header_only(self):
+        self.do_import()
+        savings.calculate(self.root,'2026-12-14')
+        self.assertEqual(len(self.processed_lines()),1)
+        self.source.write_bytes(b'device_name,u,a,p\n')
+        self.do_import(replace=True)
+        savings.calculate(self.root,'2026-12-14')
+        self.assertEqual(self.processed_lines(),[])
 
     def test_home_values_and_old_outputs_are_not_inputs(self):
         self.do_import()

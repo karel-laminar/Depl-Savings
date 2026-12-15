@@ -76,7 +76,7 @@ python scripts/savings.py calculate --week-start 2026-12-14
 python -m unittest discover -s tests -v
 ```
 
-The consolidated site CSV has all 23 sites. The line CSVs retain configured lines with no rows as unknown, rather than zero. The JSON exposes source fields, numeric/blank cell counts, line mappings and comparable-site cohorts. Review unmapped devices, negative values, duplicate rows and unconfirmed metric mappings before committing the week's raw files, manifest and generated data together.
+The consolidated site CSV has all 23 sites. Line CSVs include only lines with source records; a site with no line records gets an empty CSV containing the header only. Lines with explicit zero savings remain included because zero is data. The JSON retains configured lines without records as unknown, plus source fields, numeric/blank cell counts, line mappings and comparable-site cohorts. The manifest still distinguishes missing exports from actual empty exports. Review unmapped devices, negative values, duplicate rows and unconfirmed metric mappings before committing the week's raw files, manifest and generated data together.
 
 ## Calculation limits that matter
 

@@ -10,7 +10,7 @@ The script validates SHA-256, byte size, row count, status, canonical filename a
 
 The original CSV rows are wash/circuit/device records, not necessarily production lines. Names are matched to the configured line catalogue after lowercase/alphanumeric normalization and the explicit alias rules. Alrode's configured dose suffix rule maps `-Acid-Dose` and `-Caustic-Dose` records to their parent line. The other dose aliases are enumerated in config.
 
-Each row is assigned exactly once. Unknown names become flagged additional line rows with a null device ID. Site calculations use all the site's raw rows; line calculations use each assigned subset. Exact duplicate CSV records are counted and retained with a review flag, rather than silently deduplicated. A configured line with no CSV records remains present with unknown metrics.
+Each row is assigned exactly once. Unknown names become flagged additional line rows with a null device ID. Site calculations use all the site's raw rows; line calculations use each assigned subset. Exact duplicate CSV records are counted and retained with a review flag, rather than silently deduplicated. A configured line with no CSV records remains present with unknown metrics in JSON, but has no placeholder row in line CSV outputs. A site with no source line records receives a header-only processed line CSV. This changes output representation, not calculations or raw export status.
 
 ## Sums and missing data
 
