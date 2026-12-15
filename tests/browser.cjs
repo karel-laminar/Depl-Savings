@@ -47,6 +47,17 @@ const FAKE = `window.claude = { use: async (cap) => cap !== "mcp" ? null : ({
     assert.equal(calls.length, 1);
     assert.match(calls[0].input.jql, /issuetype = 11386/);
     if (OUT) await page.screenshot({ path: path.join(OUT, "grid.png") });
+    // Every site's lines on one row, nothing cut off sideways, at a wide and a narrower window.
+    for (const width of [1440, 1100]) {
+      await page.setViewportSize({ width, height: 1000 });
+      const bad = await page.evaluate(() => [...document.querySelectorAll(".lines")].filter((el) => {
+        const tops = new Set([...el.querySelectorAll(".box")].map((b) => b.offsetTop));
+        return tops.size > 1 || el.scrollWidth > el.clientWidth + 1;
+      }).length);
+      assert.equal(bad, 0, `lines on one row at ${width}px`);
+      if (OUT && width === 1100) await page.screenshot({ path: path.join(OUT, "grid-1100.png") });
+    }
+    await page.setViewportSize({ width: 1440, height: 1000 });
 
     await page.click('[data-open="alrode|GPA-Hot-CIP-Line-3"]');
     const panel = page.locator(".panel");

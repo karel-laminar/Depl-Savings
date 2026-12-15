@@ -53,14 +53,13 @@ function delta(now, prev, fmt) {
 
 function kpisHtml(vm, ui) {
   const t = vm.totals.time, c = vm.totals.caustic, p = ui.prev;
+  const stat = (cls, label, value, sub) => `<div class="stat ${cls}"><span class="lbl">${label}</span><b class="big">${value}</b><span class="small">${sub}</span></div>`;
   const card = (title, note, a, aSub, pr, prSub, total, not, aPct, pPct) => `<section class="kpi">
-  <div class="kpi-h"><h2>${title}</h2><span class="note">${note}</span></div>
-  <div class="kpi-row">
-    <div><div class="lbl act">Actualized${vm.checked ? " · counted" : ""}</div><div class="big act">${a}</div><div class="small act">${aSub}</div></div>
-    <div><div class="lbl prj">Projected</div><div class="big prj">${pr}</div><div class="small prj">${prSub}</div></div>
-    <div class="sep"><div class="lbl">Total</div><div class="big muted">${total}</div>${vm.checked ? `<div class="small muted">${not}</div>` : ""}</div>
+  <div class="kpi-row"><h2 title="${esc(note)}">${title}</h2>
+    ${stat("act", `Actualized${vm.checked ? " · counted" : ""}`, a, aSub)}${stat("prj", "Projected", pr, prSub)}${stat("muted sep", "Total", total, vm.checked ? not : "")}
   </div>
   <div class="bar" aria-hidden="true"><span class="act" style="width:${Math.min(100, aPct ?? 0)}%"></span><span class="prj" style="width:${Math.min(100, pPct ?? 0)}%"></span></div>
+  <div class="note">${note}</div>
 </section>`;
   return `<div class="kpis">
 ${card("Time savings", `Recorded cleaning: ${fmtHours(t.recordedS)}`, fmtHours(t.actualS), `${fmtPct(t.actualPct)} ${delta(t.actualS, p?.time.actualS, fmtHours)}`, fmtHours(t.projectedS), fmtPct(t.projectedPct),
@@ -83,7 +82,9 @@ function gridHtml(vm, ui) {
     const sites = z.sites.map((s) => siteHtml(s, vm, ui)).join("");
     return `<div class="zone"><div class="zone-name"><span>${esc(z.zone)}</span></div><div class="zone-sites">${sites}</div></div>`;
   }).join("");
-  return `<div class="grid" role="region" aria-label="Sites and lines">
+  // Every site's lines sit on one row, in as many equal columns as the longest site has lines.
+  const cols = Math.max(1, ...vm.zones.flatMap((z) => z.sites.map((s) => s.lines.length)));
+  return `<div class="grid" role="region" aria-label="Sites and lines" style="--cols:${cols}">
 <div class="grid-head"><span>Zone</span><span>Site · Insights</span><span>Site total<br><b class="act">A</b> <b class="prj">P</b></span><span>Lines · actualized and projected, time (T) and caustic (C)</span></div>
 ${zones}</div>`;
 }
@@ -110,20 +111,20 @@ const pair = (label, v) => `<div class="pair"><span class="k">${label}</span><b 
 function boxHtml(l, ui) {
   const max = Math.max(1, ...l.trend.map((t) => t.row?.time?.actualPct ?? 0));
   const pad = Array.from({ length: Math.max(0, TREND_WEEKS - l.trend.length) }, () => '<i class="none"></i>').join("");
-  const spark = pad + l.trend.map((t) => `<i class="${STATES[t.state].counted ? "on" : "off"}" style="height:${2 + Math.round(14 * (t.row?.time?.actualPct ?? 0) / max)}px" title="W${t.week.week}: ${fmtPct(t.row?.time?.actualPct)}"></i>`).join("");
+  const spark = pad + l.trend.map((t) => `<i class="${STATES[t.state].counted ? "on" : "off"}" style="height:${2 + Math.round(10 * (t.row?.time?.actualPct ?? 0) / max)}px" title="W${t.week.week}: ${fmtPct(t.row?.time?.actualPct)}"></i>`).join("");
   const open = ui.open === key(l);
   return `<button type="button" class="box st-${l.state}${open ? " open" : ""}" data-open="${esc(key(l))}" aria-expanded="${open}">
-  <span class="bname">${esc(l.name)}</span>
+  <span class="bname" title="${esc(l.name)}">${esc(l.name)}</span>
   ${pair("T", l.row?.time)}${pair("C", l.row?.caustic)}
   <span class="spark" aria-hidden="true">${spark}</span>
-  <span class="badge st-${l.state}">${esc(badgeText(l))}</span>
+  <span class="badge st-${l.state}" title="${esc(badgeText(l))}">${esc(badgeText(l))}</span>
 </button>`;
 }
 
 function badgeText(l) {
   if (l.state === "later") return `From ${fmtDay(l.first)}`;
   if (l.state === "planned" && l.info?.due) return `Planned ${fmtDay(l.info.due)}`;
-  return STATES[l.state].label;
+  return { unchecked: "Not checked", nojira: "No Jira" }[l.state] ?? STATES[l.state].label; // short: the boxes are narrow
 }
 
 function panelHtml(l, s, vm) {
