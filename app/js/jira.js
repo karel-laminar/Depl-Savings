@@ -9,10 +9,10 @@ import { setIncludeSavings } from "./savings.js";
 configure({ name: "savings page" });
 export { connect, jiraErrorText };
 
-// → [{ id, key, summary, status, statusCategory, savings }] (savings: the field's raw value, or undefined when the
-// field isn't set up).
+// → [{ id, key, summary, status, statusCategory, epic, savings }] (epic: the deployment's key, the Line Task's parent;
+// savings: the field's raw value, or undefined when the field isn't set up).
 export async function loadLineTasks() {
-  const fields = ["summary", "status", ...(SAVINGS_FIELD ? [SAVINGS_FIELD] : [])];
+  const fields = ["summary", "status", "parent", ...(SAVINGS_FIELD ? [SAVINGS_FIELD] : [])];
   const { nodes } = await searchAll(LINES_JQL, fields, { firstDeadline: false });
   return nodes.map((n) => ({
     id: String(n.id ?? ""),
@@ -20,6 +20,7 @@ export async function loadLineTasks() {
     summary: n.fields?.summary ?? "",
     status: n.fields?.status?.name ?? "",
     statusCategory: n.fields?.status?.statusCategory?.key ?? "",
+    epic: n.fields?.parent?.key ?? null,
     savings: SAVINGS_FIELD ? n.fields?.[SAVINGS_FIELD] ?? null : undefined,
   }));
 }

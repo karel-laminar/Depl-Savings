@@ -67,26 +67,27 @@ export function ambiguous(site, tasks) {
 }
 function run(site, tasks) {
   const out = new Map(), ties = new Map();
-  const byId = new Map(tasks.map((t) => [String(t.id), t]));
+  // Pins name the issue's numeric id; which Line Tasks are taken is kept by key (every answer has a key).
+  const byId = new Map(tasks.filter((t) => t.id).map((t) => [String(t.id), t]));
   const taken = new Set();
   for (const l of site.lines) {
-    if (l.jira && byId.has(String(l.jira))) { out.set(l.name, { task: byId.get(String(l.jira)), by: "id" }); taken.add(String(l.jira)); }
+    if (l.jira && byId.has(String(l.jira))) { out.set(l.name, { task: byId.get(String(l.jira)), by: "id" }); taken.add(byId.get(String(l.jira)).key); }
   }
   const ofSite = tasksOfSite(site, tasks);
   for (const rule of ["name", "loose", "partial"]) {
     const found = [];
     for (const l of site.lines) {
       if (out.has(l.name)) continue;
-      const hits = ofSite.filter((t) => !taken.has(String(t.id)) && RULES[rule](l, t));
+      const hits = ofSite.filter((t) => !taken.has(t.key) && RULES[rule](l, t));
       if (hits.length === 1) found.push([l, hits[0]]);
       else if (hits.length > 1 && !ties.has(l.name)) ties.set(l.name, hits);
     }
     // A Line Task two lines both found by the same rule goes to neither.
     const count = new Map();
-    for (const [, t] of found) count.set(t.id, (count.get(t.id) ?? 0) + 1);
+    for (const [, t] of found) count.set(t.key, (count.get(t.key) ?? 0) + 1);
     for (const [l, t] of found) {
-      if (count.get(t.id) > 1) { if (!ties.has(l.name)) ties.set(l.name, found.filter(([, u]) => u.id === t.id).map(([, u]) => u)); continue; }
-      out.set(l.name, { task: t, by: rule }); taken.add(String(t.id)); ties.delete(l.name);
+      if (count.get(t.key) > 1) { if (!ties.has(l.name)) ties.set(l.name, found.filter(([, u]) => u.key === t.key).map(([, u]) => u)); continue; }
+      out.set(l.name, { task: t, by: rule }); taken.add(t.key); ties.delete(l.name);
     }
   }
   for (const name of out.keys()) ties.delete(name);
@@ -95,6 +96,6 @@ function run(site, tasks) {
 
 // The site's Line Tasks that no mapped line took: listed in the panel so a mapping can be fixed.
 export function unmatchedTasks(site, tasks, matched) {
-  const used = new Set([...matched.values()].map((m) => String(m.task.id)));
-  return tasksOfSite(site, tasks).filter((t) => !used.has(String(t.id)));
+  const used = new Set([...matched.values()].map((m) => m.task.key));
+  return tasksOfSite(site, tasks).filter((t) => !used.has(t.key));
 }

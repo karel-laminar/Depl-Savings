@@ -7,6 +7,7 @@
 // 15 Dec 2026 with "(done …)" reads that date as the start date. Pure. Nothing else on the Line Task is looked at.
 import { checklistText, ITEM_RE, parseChecklistItem } from "../shared/lists/checklist.js";
 import { mondayOf } from "./weeks.js";
+import { addDays } from "../shared/util.js";
 
 export const ITEM_TEXT = "Include savings";
 const ITEM = /^include savings\s*(?:\(from (\d{4}-\d{2}-\d{2})\))?\s*$/i;
@@ -36,8 +37,7 @@ export function firstCountingWeek(info) {
   if (info?.state !== "included" || !info.from) return null;
   const m = mondayOf(info.from);
   if (m === info.from) return m;
-  const d = new Date(m + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 7);
-  return d.toISOString().slice(0, 10);
+  return addDays(m, 7);
 }
 
 // true when the line's savings count in the week starting on `weekStart` (a Monday, YYYY-MM-DD).

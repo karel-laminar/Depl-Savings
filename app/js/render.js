@@ -2,13 +2,13 @@
 import { STATES } from "./model.js";
 import { JIRA_BROWSE, SAVINGS_FIELD, TREND_WEEKS } from "./config.js";
 import { themeSwitch } from "../shared/theme.js";
+import { esc, MON } from "../shared/util.js";
+import { siteReviewUrl } from "../shared/config.js";
 
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 export const fmtPct = (v) => (v == null ? "—" : v > 0 && v < 0.05 ? "<0.1%" : `${v.toFixed(1)}%`);
 export const fmtHours = (s) => { const m = Math.round((s ?? 0) / 60); return `${Math.floor(m / 60).toLocaleString("en-US")}h ${String(m % 60).padStart(2, "0")}m`; };
 export const fmtL = (l) => `${Math.round(l ?? 0).toLocaleString("en-US")} L`;
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-export const fmtDay = (iso) => (iso ? `${+iso.slice(8, 10)} ${MONTHS[+iso.slice(5, 7) - 1]}` : "");
+export const fmtDay = (iso) => (iso ? `${+iso.slice(8, 10)} ${MON[+iso.slice(5, 7) - 1]}` : "");
 export function fmtRange(w) {
   if (!w) return "";
   const [a, b] = [w.start, w.end];
@@ -178,7 +178,7 @@ function panelHtml(l, s, vm, ui) {
   const m = l.match;
   const jira = !vm.jiraRead ? `<p class="muted">Jira hasn't been read (see the note at the top).</p>` : m
     ? `<p><a href="${JIRA_BROWSE}${esc(m.task.key)}" target="_blank" rel="noopener">${esc(m.task.key)}</a> · ${esc(m.task.summary)}</p>
-<p><span class="pill">${esc(m.task.status)}</span></p>
+<p><span class="pill">${esc(m.task.status)}</span>${m.task.epic ? ` · <a href="${esc(siteReviewUrl(m.task.epic))}" target="_blank" rel="noopener" title="${esc(m.task.epic)} in Laminar Site Review">Site Review ↗</a>` : ""}</p>
 <div class="verdict st-${l.state}"><div class="eyebrow">Savings count?</div><div class="v">${esc(verdict(l))}</div><div class="small">${esc(reason(l))}</div>${vm.checked ? incEditHtml(l, m.task, ui) : ""}</div>`
     : `<div class="verdict st-nojira"><div class="eyebrow">Savings count?</div><div class="v">${vm.checked ? "No: no Line Task" : "No Line Task found"}</div><div class="small">${l.ties.length ? `More than one Line Task fits: ${esc(l.ties.map((t) => t.key).join(", "))}.` : `No Line Task at ${esc(s.name)} has a name close to "${esc(l.name)}".`} Pin the Line Task's issue id to this line in mapping/jira.json.</div></div>
 ${s.unmatched.length ? `<p class="small muted">${s.name}'s Line Tasks not matched to a line: ${s.unmatched.map((t) => `<a href="${JIRA_BROWSE}${esc(t.key)}" target="_blank" rel="noopener" title="issue id ${esc(t.id)}">${esc(t.key)}</a> ${esc(t.summary.replace(/\s*-\s*AB\s*Inbev.*$/i, ""))} (id ${esc(t.id)})`).join(" · ")}</p>` : ""}`;

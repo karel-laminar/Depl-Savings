@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// The page in a real browser, against a fake Atlassian connector (synthetic Line Tasks, no real Jira data):
-// it loads without errors, shows the grid, reads Jira, folds a line open with its Line Task, and saves screenshots.
+// The page in a real browser, against Depl-Apps' shared fake of the Atlassian connector with synthetic Line Tasks
+// (tests/browser/fake-jira.js; no real Jira data), on both connector interfaces: it loads without errors, shows the
+// grid, reads Jira, folds a line open with its Line Task, ticks and unticks "Include savings", and saves screenshots.
 //   node tests/browser.cjs [screenshot folder]
 // Needs Playwright with Chromium (npm i -g playwright, or the one already installed).
 const { chromium } = require("playwright");
@@ -9,39 +10,41 @@ const http = require("http"), fs = require("fs"), path = require("path"), assert
 const ROOT = path.join(__dirname, "..", "app");
 const OUT = process.argv[2] ?? null;
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
+// The app as published, plus the test's fake: /__test/… from tests/browser, put in the page before js/main.js (module
+// scripts run in document order). The fake connector itself is Depl-Apps' (app/shared/tests, never published).
 const server = http.createServer((q, r) => {
-  let p = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]));
+  const u = decodeURIComponent(q.url.split("?")[0]);
+  let p = u.startsWith("/__test/") ? path.join(__dirname, "browser", u.slice(8)) : path.join(ROOT, u);
   if (p.endsWith(path.sep)) p += "index.html";
-  fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "content-type": TYPES[path.extname(p)] ?? "text/plain" }); r.end(b); });
+  fs.readFile(p, (e, b) => {
+    if (e) { r.writeHead(404); r.end(); return; }
+    if (p === path.join(ROOT, "index.html")) b = String(b).replace('<script type="module" src="js/main.js">', '<script type="module" src="__test/mock-claude.js"></script>\n<script type="module" src="js/main.js">');
+    r.writeHead(200, { "content-type": TYPES[path.extname(p)] ?? "text/plain" }); r.end(b);
+  });
 });
-
-// The fake connector: one search answer in the connector's 29 Oct 2026 shape, wrapped as claude.ai's mcp capability
-// answers ({ payload }).
-const FAKE = `window.claude = { use: async (cap) => cap !== "mcp" ? null : ({
-  callTool: async (server, tool, input) => {
-    window.__calls = (window.__calls ?? []).concat([{ tool, input }]);
-    window.__field ??= "- [x] Include savings (done 2026-12-01)";
-    if (tool === "getJiraIssue") return { payload: { data: { key: input.issueIdOrKey, fields: { customFields: { "Savings Audit": { id: "customfield_11823", value: window.__field } } } } } };
-    if (tool === "editJiraIssue") { window.__field = input.fields.customfield_11823; return { payload: { data: { key: input.issueIdOrKey, fields: {} } } }; }
-    if (tool !== "searchJiraIssuesUsingJql") throw { code: "tool_error", message: "unexpected tool " + tool };
-    return { payload: { data: { isLast: true, issues: [
-      { id: "900001", key: "DE-90001", fields: { summary: "GPA Hot CIP Line 3 - AB Inbev Alrode", status: { name: "Operational", statusCategory: { key: "done" } },
-        customFields: { "Savings Audit": { id: "customfield_11823", value: window.__field ?? "- [x] Include savings (done 2026-12-01)" } } } },
-      { id: "900002", key: "DE-90002", fields: { summary: "Some other line - AB Inbev Alrode", status: { name: "Installation", statusCategory: { key: "indeterminate" } } } },
-      { id: "900003", key: "DE-90003", fields: { summary: "Brewhouse - AB Inbev Mysore", status: { name: "Validation", statusCategory: { key: "indeterminate" } } } },
-    ] } } };
-  },
-}) };`;
+// Both interfaces the Atlassian connector has used (shared/jira.js → INTERFACES), as Depl-Apps' apps test.
+const IFACES = ["2026-10-29", "2026-10-22"];
 
 (async () => {
   await new Promise((ok) => server.listen(0, ok));
   const url = `http://localhost:${server.address().port}/`;
   const browser = await chromium.launch();
+  try {
+    for (const iface of IFACES) await run(browser, url, iface, iface === IFACES[0] ? OUT : null);
+    console.log(`browser test passed (connector interfaces ${IFACES.join(", ")})`);
+  } finally {
+    await browser.close();
+    server.close();
+  }
+})().catch((e) => { console.error(e); process.exit(1); });
+
+async function run(browser, url, iface, OUT) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, body: "" }));
-  await page.addInitScript(FAKE);
+  await page.addInitScript((i) => { window.FAKE_IFACE = i; }, iface);
+  const audit = () => page.evaluate(() => window.fakeJira.db.byKey.get("DE-90001").fields.customfield_11823);
   try {
     await page.goto(url);
     await page.waitForSelector(".jira-state.ready");
@@ -74,6 +77,7 @@ const FAKE = `window.claude = { use: async (cap) => cap !== "mcp" ? null : ({
     assert.match(await panel.textContent(), /DE-90001/);
     assert.match(await page.textContent('[data-open="alrode|GPA-Hot-CIP-Line-3"] .stage'), /Operational/, "the Jira stage on the box");
     assert.match(await panel.textContent(), /9\.4%/);
+    assert.match(await panel.locator('a[href*="FSMh5oMtEohuKGK9ke3efN#DE-90100"]').textContent(), /Site Review/, "the deployment in Site Review");
     if (OUT) await panel.screenshot({ path: path.join(OUT, "panel.png") });
 
     // Untick "Include savings" and save: one read, one write of that line only; the box no longer counts.
@@ -84,12 +88,14 @@ const FAKE = `window.claude = { use: async (cap) => cap !== "mcp" ? null : ({
     assert.equal(writes.length, 1);
     assert.equal(writes[0].input.fields.customfield_11823, "- [ ] Include savings (from 2026-12-01)", "unticked, the start date kept");
     assert.equal(writes[0].input.contentFormat, "markdown");
+    assert.equal(await audit(), "- [ ] Include savings (from 2026-12-01)", "what the fake Jira now holds");
     assert.match(await page.textContent('[data-open="alrode|GPA-Hot-CIP-Line-3"]'), /Planned/);
     // Tick it again, counting from 7 Dec
     await page.check(".panel [data-inc-done]");
     await page.fill(".panel [data-inc-from]", "2026-12-07");
     await page.click('.panel [data-act="save-inc"]');
-    await page.waitForFunction(() => window.__field === "- [x] Include savings (from 2026-12-07)");
+    await page.waitForFunction(() => window.fakeJira.db.byKey.get("DE-90001").fields.customfield_11823 === "- [x] Include savings (from 2026-12-07)");
+    assert.equal((await page.evaluate(() => window.fakeJira.writes)).length, 2, "two saves, two writes");
     assert.match(await page.textContent('[data-open="alrode|GPA-Hot-CIP-Line-3"]'), /Counts/);
     await page.click(".panel .p-close");
     assert.equal(await page.locator(".panel").count(), 0, "× closes the panel");
@@ -102,9 +108,10 @@ const FAKE = `window.claude = { use: async (cap) => cap !== "mcp" ? null : ({
     await page.click('[data-filter="savings"]');
     assert.ok((await page.locator(".box").count()) < 100);
     assert.deepEqual(errors, []);
-    console.log("browser test passed");
+  } catch (e) {
+    e.message = `[${iface}] ${e.message}`;
+    throw e;
   } finally {
-    await browser.close();
-    server.close();
+    await page.close();
   }
-})().catch((e) => { console.error(e); process.exit(1); });
+}

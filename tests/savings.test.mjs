@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { includeSavings, countsInWeek, firstCountingWeek } from "../app/js/savings.js";
 import { mondayOf, isoWeek } from "../app/js/weeks.js";
-import { matchSite, ambiguous, splitSummary, squash, words } from "../app/js/match.js";
+import { matchSite, ambiguous, unmatchedTasks, splitSummary, squash, words } from "../app/js/match.js";
 import { viewModel } from "../app/js/model.js";
 
 test("the item's states", () => {
@@ -136,4 +136,12 @@ test("the start date decides the first week", async () => {
   assert.equal(first(inc("- [x] Include savings (from 2026-12-07)")), "2026-12-07", "a Monday: that week");
   assert.equal(inc("- [ ] Include savings (from 2027-01-04)").state, "planned");
   assert.equal(inc("- [x] Include savings (done 2026-11-27)").from, "2026-11-27", "an older (done …) date reads as the start");
+});
+
+test("matching keeps taken Line Tasks by key, so answers without ids still match each line", () => {
+  const site = { name: "Xville", lines: [{ name: "Tank-1" }, { name: "Tank-2" }] };
+  const tasks = [{ key: "DE-1", summary: "Tank 1 - AB Inbev Xville" }, { key: "DE-2", summary: "Tank 2 - AB Inbev Xville" }, { key: "DE-3", summary: "Other - AB Inbev Xville" }];
+  const m = matchSite(site, tasks);
+  assert.deepEqual([m.get("Tank-1")?.task.key, m.get("Tank-2")?.task.key], ["DE-1", "DE-2"]);
+  assert.deepEqual(unmatchedTasks(site, tasks, m).map((t) => t.key), ["DE-3"]);
 });

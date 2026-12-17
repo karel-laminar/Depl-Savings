@@ -89,8 +89,9 @@ on the Line Task (status, steps) is looked at.
 ## Tests
 
 - `npm test`: the "Include savings" item and week rule, matching, the totals.
-- `node tests/browser.cjs [folder]`: the page in Chromium against a fake connector (needs Playwright); screenshots
-  into the folder when given.
+- `node tests/browser.cjs [folder]`: the page in Chromium on both connector interfaces, against Depl-Apps' shared
+  fake of the Atlassian connector (`shared/tests/fake-connector.js`, which refuses input the real tools refuse) with
+  this page's synthetic seed (`tests/browser/fake-jira.js`); screenshots into the folder when given. Needs Playwright.
 
 ## Publishing
 
@@ -100,12 +101,18 @@ from the submodule). Capability: `mcp` → server `Atlassian MCP`, tools `search
 Only the shared modules the app imports are published. The page carries the savings figures: keep the artifact
 shared with the team only.
 
-Published (private): https://claude.ai/artifact/4SwagYMJycLHKzoHc7HvqG (slug `1beaa594-425e-4318-a12e-e4737dbbe523`).
+Published (shared with the organization): https://claude.ai/artifact/4SwagYMJycLHKzoHc7HvqG (slug `1beaa594-425e-4318-a12e-e4737dbbe523`).
 Republish with the same file list and that slug; the `mcp` declaration carries over.
 
 ## Shared core
 
-`vendor/depl-apps` is pinned to one Depl-Apps commit. To take newer shared code:
+From Depl-Apps' shared core (`apps/shared`) the page uses `jira.js` (the connector layer), `lists/checklist.js` (the
+checklist format), `config.js` (`siteReviewUrl`, the link to a line's deployment in Laminar Site Review), `util.js`
+(`esc`, `MON`, `addDays`), `theme.js` and `styles/tokens.css`; its tests use `tests/fake-connector.js` and
+`tests/fake-claude.js`. Line Tasks are told apart by key; pins in `mapping/jira.json` name the numeric issue id.
+
+`vendor/depl-apps` is pinned to one Depl-Apps commit (since 17 Dec 2026: `f852c45`). Depl-Apps logs each shared
+change in `apps/shared/CHANGELOG.md`: read it when taking a newer pin. To take newer shared code:
 `git -C vendor/depl-apps fetch origin main && git -C vendor/depl-apps checkout origin/main`, run the tests, commit the
 new pin. Never copy a shared module into `app/`. Clone with `git clone --recurse-submodules` (or run
 `git submodule update --init`); on Windows enable `core.symlinks` for `app/shared`.
